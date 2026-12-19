@@ -1,0 +1,91 @@
+{
+  "name": "l-orgue",
+  "productName": "L'Orgue",
+  "version": "2.0.0",
+  "description": "Logiciel de composition de parfums : matières premières, formules, pesées et exercices guidés. Application de bureau Windows, hors ligne.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "hortopunk",
+  "homepage": "https://github.com/hortopunk/l-orgue",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hortopunk/l-orgue.git"
+  },
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/lancer_tous.js",
+    "construire": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "vendored": {
+    "_comment": "Dépendances de l'interface, figées et servies depuis src/vendor/ et src/fonts/ : l'application fonctionne entièrement hors ligne, sans étape de construction.",
+    "alpinejs": "3.16.2 → src/vendor/alpine.min.js",
+    "tailwindcss": "3.4.17 (Play CDN, syntaxe v3) → src/vendor/tailwind.js",
+    "fonts": "EB Garamond + Libre Baskerville (latin, latin-ext) → src/fonts/"
+  },
+  "build": {
+    "appId": "fr.hortopunk.l-orgue",
+    "productName": "L'Orgue",
+    "copyright": "hortopunk",
+    "directories": {
+      "output": "dist",
+      "buildResources": "electron"
+    },
+    "files": [
+      "package.json",
+      "electron/**/*",
+      "launcher/serveur.js",
+      "src/**/*",
+      "exemples/**/*",
+      "LICENSE",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/icone.png",
+      "executableName": "l-orgue"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "L'Orgue",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "l-orgue-setup-${version}.${ext}",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036",
+      "installerSidebar": "electron/installeur-lateral.bmp",
+      "uninstallerSidebar": "electron/installeur-lateral.bmp",
+      "installerHeader": "electron/installeur-en-tete.bmp",
+      "include": "electron/installeur.nsh",
+      "uninstallDisplayName": "L'Orgue"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hortopunk",
+        "repo": "l-orgue",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

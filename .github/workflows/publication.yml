@@ -1,0 +1,43 @@
+# Construit l'installeur Windows et publie une Release GitHub à chaque tag vX.Y.Z.
+# Les applications installées y trouvent leurs mises à jour (electron-updater),
+# proposées à l'utilisateur et jamais installées sans son accord.
+name: Publication
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les outils
+        run: npm ci
+
+      - name: Tests
+        run: npm test
+
+      - name: Vérifier que le tag correspond à la version de package.json
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Le tag $GITHUB_REF_NAME ne correspond pas à la version $VERSION de package.json."
+            exit 1
+          fi
+
+      - name: Construire et publier
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

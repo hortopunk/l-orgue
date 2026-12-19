@@ -1,0 +1,1114 @@
+/* style.css — Charte graphique L'Orgue (voir DESIGN.md, source de vérité) */
+
+:root {
+  /* === Palette fondamentale (DESIGN.md 1.1, v3.3) === */
+  --color-bg-void: #140B1C;           /* Mauve le plus profond */
+  --color-bg-primary: #1F1329;        /* Mauve profond (DESIGN.md 1.1) */
+  --color-text-primary: #F5EAE0;      /* Ivoire Chaud */
+  --color-border-default: #6B5B7B;    /* Gris-Mauve */
+
+  /* === Familles olfactives (DESIGN.md 2) === */
+  /* Supprimé Phase 1.1 nettoyage : ce bloc dupliquait les 13 anciennes familles
+     et écrasait en cascade les 17 variables officielles de design-tokens.css
+     (chargé avant ce fichier). Les --color-famille-* viennent désormais
+     uniquement de design-tokens.css. */
+
+  /* === Typographies (DESIGN.md 3) === */
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-body: 'Libre Baskerville', Georgia, serif;
+
+  /* === Spacing — DESIGN.md §4 v7.1.0 : l'échelle « luxe » `--space-*` (6/12/18/24/36/48/72/96,
+     jamais documentée) est SUPPRIMÉE. Une seule échelle (4/8/12/16/24/32/48/64), portée par
+     `theme.spacing` (index.html) ; les quelques règles CSS ci-dessous écrivent ses valeurs
+     en clair. === */
+
+  /* === Radius — PHASE 5 BLOC 3 (5.11) : nettoyage des valeurs mortes.
+     `--radius-card`(14px), `--radius-badge`(4px) et `--radius-pill`(18px) sont
+     supprimés : re-vérifié dans le DOM réel (10 écrans + 2 fiches + 3 exercices
+     École + 7 modales), AUCUN de leurs consommateurs n'avait de nœud rendu, et
+     18px n'apparaissait nulle part dans l'app. Les 4 valeurs canoniques actées
+     (DESIGN.md 5.1bis : 4px/6px/12px/pill) sont portées par components.css et
+     par les utilitaires Tailwind, jamais par ces tokens.
+     `--radius-input` est CONSERVÉ : contrairement à ce qu'annonçait l'audit, sa
+     règle `input, textarea, select` ci-dessous est bien vivante — elle habille
+     les champs qui ne portent pas `.c-input` (6 éléments visibles mesurés). === */
+  --radius-input: 6px;
+
+  /* Transitions : jetons de mouvement dans design-tokens.css (source unique depuis l'audit
+     `--transition-fast/slow` supprimés). */
+
+  /* === Blur (DESIGN.md 9.1) === */
+  --blur-light: blur(4px);
+  --blur-medium: blur(8px);
+  --blur-heavy: blur(12px);
+
+  /* === États (DESIGN.md 6) — PHASE 1.3d : rose/ambre remplacés par la
+     palette validée (succès=vert, focus/avertissement=jaune, erreur=fruité
+     v3.3), variables utilisées sitewide (focus inputs, accent checkboxes).
+     PHASE 5 BLOC 5 (5.15) : .scentree-link retiré des consommateurs de
+     --color-success (collision sémantique corrigée, cf. DESIGN.md§5.9). === */
+  --color-focus: #FFD54F;
+  --color-error: #BA2328;
+  --color-success: #4CAF50;
+
+  /* === Ombres (DESIGN.md 11, valeurs exactes — Light/Medium/Heavy) === */
+  --shadow-soft: 0 2px 4px rgba(0, 0, 0, 0.15);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-deep: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+  /* Scrollbar Firefox (WebKit : voir ::-webkit-scrollbar-* en bas
+     de fichier), mêmes valeurs que la version WebKit. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 91, 123, 0.4) rgba(245, 234, 224, 0.02);
+}
+
+/* Évite le flash de contenu non-hydraté (tous les écrans visibles
+   un instant avant qu'Alpine n'évalue les x-show) le temps qu'Alpine s'attache
+   à <body x-cloak>. Alpine retire l'attribut dès l'hydratation ; seul cas
+   légitime de !important ici — pattern officiel Alpine.js, doit prévaloir sur
+   toute autre valeur display jusque-là. */
+[x-cloak] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  /* `min-width: 1440px` RETIRÉ : il imposait
+     une barre de défilement horizontale dès que la fenêtre passait sous 1440 px (vue scindée).
+     La mise en page s'adapte désormais par paliers, jusqu'à 320 px (WCAG 1.4.10). */
+  /* Décalage de défilement = hauteur du bandeau fixe : un élément atteint au clavier ou par
+     ancre ne passe pas dessous (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--hauteur-bandeau) + var(--decalage-fenetre));
+  min-height: 100%;
+  /* Fond mauve profond posé directement sur <html>,
+     pas seulement sur <body>/.bg-ambiance : sans lui, le rebond élastique en
+     bas de page (overscroll trackpad/molette) ou tout écart entre la hauteur
+     réelle du contenu et celle de <body> laisse apparaître le blanc par défaut
+     du document — bande blanche au pied de page signalée par l'auteur. */
+  background-color: #170D20;
+  /* Rebond élastique désactivé : en tirant au-delà du haut de page, tout
+     le contenu descendait sous l'en-tête fixe et découvrait ce fond uni au-dessus du dégradé
+     (bande violette plate en tête de page ; idem en pied). Le dégradé reste ainsi la seule
+     surface visible, bord à bord. */
+  overscroll-behavior: none;
+}
+
+/* Sélecteur body.font-body (pas juste body) : le CDN Tailwind injecte son
+   propre <style> AU RUNTIME, souvent APRÈS ce lien dans le DOM final — à
+   spécificité égale (0,0,1,0 pour "body" seul), son "body { line-height:
+   inherit }" de preflight gagnerait la cascade et écraserait silencieusement
+   notre valeur (constaté en test : line-height retombait à 1.5, hérité de
+   Tailwind sur <html>, malgré cette règle). Le déjà-présent class="font-body"
+   sur <body> (index.html) sert de spécificité de secours (0,0,2,0), sans
+   !important, insensible à l'ordre d'injection. */
+body,
+body.font-body {
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -5%, rgba(163,79,54,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 88% 30%, rgba(97,44,38,0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 800px 600px at 20% 75%, rgba(139,66,74,0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 700px 500px at 90% 100%, rgba(97,44,38,0.35) 0%, transparent 55%),
+    linear-gradient(155deg, #2A1826 0%, #1F1329 45%, #170D20 100%);
+  background-color: #1F1329;
+  color: var(--color-text-primary);
+  font-family: var(--font-body), Georgia, serif;
+  font-size: 0.75rem; /* 12px @ 16px base — nomenclature t2, PHASE 8 */
+  /* Respiration : 1.6 → 1.7 (DESIGN.md ne fige pas cette valeur,
+     contrairement à la palette/aux radius/aux transitions). Letter-spacing body
+     volontairement laissé à 0 (DESIGN.md 3.3 "Body" l'exige explicitement) :
+     app dense en chiffres/pourcentages, un tracking global nuirait à la lisibilité
+     des données plutôt que d'apporter du "luxe". */
+  line-height: 1.25rem; /* 20px, t2 — DESIGN.md §3.5 (v7.1.0, en rem : suit la taille de police
+     réglée par l'utilisateur). ⚠ Un line-height en rem est hérité TEL QUEL : chaque règle qui
+     change font-size pose donc aussi son line-height (§3.5), sinon elle hériterait de 20px. */
+}
+
+/* Parade preflight Tailwind sur les titres.
+   Même piège, même parade que pour le line-height de <body> ci-dessus : le CDN
+   Tailwind injecte son <style> AU RUNTIME, souvent APRÈS ce lien dans le DOM
+   final. Son preflight déclare "h1,h2,h3,h4,h5,h6 { font-size: inherit;
+   font-weight: inherit }" à spécificité 0,0,0,1 — strictement égale à celle de
+   nos règles d'élément "h1 { ... }" plus bas : à égalité, le dernier injecté
+   gagne, donc TOUS les titres sans utilitaire de taille explicite retombaient
+   à 13px/400 hérités de <body> (constaté sur l'app entière : titre de méthode
+   École à 13px contre 14px pour le nom du parfumeur et la description).
+   Parade identique en méthode : montée de spécificité via un ancêtre déjà
+   présent (<body>), soit 0,0,0,2 — sans !important, insensible à l'ordre
+   d'injection. Cette valeur reste INFÉRIEURE à celle d'une classe (0,0,1,0) :
+   les utilitaires Tailwind posés intentionnellement sur certains titres
+   (h3, font-bold, .c-card-nom…) continuent donc de prévaloir, aucune
+   régression de hiérarchie voulue.
+   Périmètre strict : font-size / font-weight uniquement, aucune autre
+   propriété, aucune valeur nouvelle — les tailles/graisses sont celles déjà
+   déclarées plus bas. h5/h6 ne sont pas listés :
+   0 usage dans l'app et aucune valeur DESIGN.md à leur appliquer. */
+
+/* CORRESPONDANCE BALISE HTML → NIVEAU VISUEL DESIGN.md (§3.3) — NE PAS CONFONDRE :
+   H0 (144px) → <h1 class="h1-accueil"> uniquement, hero accueil. Cohérent (balise h1 → niveau "H0", pas de confusion de nom).
+   H1 (42px)  → <h2> nue/.mb-0, titre de page. ⚠ CONFUSION : balise <h2> sert le niveau "H1", jamais "H2".
+   H2 (22px)  → <h3 class="c-titre-element"> ou <h4 class="c-card-nom"> ou <input class="c-titre-element">, nom d'élément individuel. ⚠ CONFUSION : aucune balise ne porte "H2" nativement, toujours via une classe dédiée posée sur h3 ou h4.
+   H3 (20px)  → <h3> nue (sans .c-titre-element), titre de bloc. Cohérent (balise h3 → niveau "H3") — mais la MÊME balise <h3> sert aussi H2 si .c-titre-element est posée dessus (voir ligne H2).
+   H4 (18px)  → <h4> nue (sans .c-card-nom), titre de section de fiche. Cohérent (balise h4 → niveau "H4") — mais la MÊME balise <h4> sert aussi H2 si .c-card-nom est posée dessus (voir ligne H2).
+   Résumé : h1/h3/h4 sont cohérents par défaut (nom de balise = nom de niveau) SAUF quand une classe H2 est posée dessus ; h2 est TOUJOURS incohérent (sert H1, jamais H2).
+   Statut de chaque ligne ci-dessous, confirmé par test DOM réel :
+   DESIGN.md v7.1.0 — ces règles portent aussi l'interligne (§3.5) et l'espace titre → contenu
+   (§4 : H1 24 · H3 12 · H4 8 ; H2 8 porté par .c-card-nom / .c-titre-element). Les `mb-*`
+   posés au cas par cas sur les titres ont été retirés ; seul `mb-0` reste (titre dans une
+   rangée flex, l'espace est alors porté par la rangée). */
+body h1 {                      font-weight: 400; }  /* Balise <h1> sert le niveau visuel H0 (144px, `.h1-accueil`). **font-size RETIRÉ (5.17)** : il valait 3.5rem/56px, taille absente de la nomenclature §3.3 et sans aucun porteur — l'unique <h1> de l'app porte `.h1-accueil` (9rem/144px, spécificité de classe) qui l'a toujours écrasé. Seule la graisse reste, comme filet contre le preflight Tailwind. */
+body h2 { font-size: 2.625rem; font-weight: 400; line-height: 3.125rem; margin-bottom: 1.5rem; }  /* Balise <h2> sert le niveau visuel H1 (42px) — PAS H2. Vitale : 11 porteurs réels, aucune classe de secours. Retirer cette ligne fait chuter le titre de page à 13px. */
+@media (max-width: 599.98px) { body h2 { font-size: 2rem; line-height: 2.5rem; } }  /* H1 au palier Minimal : 32 / 40 (DESIGN.md §3.3, §4.8). */
+body h3 { font-size: 1.25rem;  font-weight: 600; line-height: 1.625rem; margin-bottom: 0.75rem; }  /* Balise <h3> sert le niveau visuel H3 (20px) sur 10 porteurs nus, et H2 (22px, via `.c-titre-element`) sur 4 autres. Mixte-vitale : nécessaire pour les 10 porteurs nus (retirer la ligne les fait chuter à 13px) ; redondante pour les 4 porteurs `.c-titre-element`, dont la classe redéclare elle-même taille ET graisse à spécificité supérieure. */
+body h4 { font-size: 1.125rem; font-weight: 600; line-height: 1.5rem; margin-bottom: 0.5rem; }  /* Balise <h4> sert le niveau visuel H4 (18px) sur 39 porteurs nus, et H2 (22px, via `.c-card-nom`) sur 3 autres. Mixte-vitale : nécessaire pour les 39 porteurs nus (retirer la ligne les fait chuter à 13px) ; pour les 3 porteurs `.c-card-nom`, la taille est protégée par la classe mais PAS la graisse. */
+
+h1 {
+  /* `font-size: 3.5rem` (56px) RETIRÉ : valeur orpheline, absente de
+     la nomenclature §3.3 (H0=144px, H1=42px) et sans porteur réel — l'unique <h1> de
+     l'app porte `.h1-accueil` qui fixe 9rem. Les autres propriétés de ce bloc sont
+     VIVANTES et servent ce même <h1> : `.h1-accueil` ne redéclare que font-size et
+     letter-spacing, tout le reste (police, interlignage, couleur, marge) vient d'ici.
+     Testé : retirer le bloc entier bascule le titre d'accueil en Libre Baskerville et
+     son interlignage de 165.6px à 244.8px. */
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 10.375rem; /* 166px — H0, DESIGN.md §3.5 */
+  letter-spacing: 4px;
+  color: var(--color-text-primary);
+  margin: 0 0 48px;
+}
+
+/* Titre écran d'accueil (1.3.1 / retouche) — nettement plus grand que le H1
+   standard : seul usage "hero" de l'app, pas de page-title classique. */
+.h1-accueil {
+  font-size: 9rem; /* 144px @ 16px base — vs 56px du H1 standard */
+  line-height: 10.375rem; /* §3.5 */
+  letter-spacing: 0.0417em; /* 6px à 144px — conservé tel quel, exprimé en em */
+}
+/* Paliers de H0 (DESIGN.md §3.3 et §4.8) : à 144 px, « L'Orgue » fait ≈ 500 px de large. */
+@media (max-width: 1199.98px) { .h1-accueil { font-size: 6rem; line-height: 7rem; } }        /* Moitié : 96 / 112 */
+@media (max-width: 839.98px)  { .h1-accueil { font-size: 4.5rem; line-height: 5.25rem; } }   /* Étroit : 72 / 84 */
+@media (max-width: 599.98px)  { .h1-accueil { font-size: 3.5rem; line-height: 4rem; } }      /* Minimal : 56 / 64 */
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 2.625rem; /* 42px @ 16px base — PHASE 1.2.3 */
+  font-weight: 400;
+  line-height: 3.125rem; /* 50px — H1, DESIGN.md §3.5 */
+  letter-spacing: 0.0476em; /* 2px à 42px — passe C : suit la taille si la police est agrandie */
+  color: var(--color-text-primary);
+  margin: 0 0 24px; /* H1 → contenu, §4 — effectif via `body h2` (le preflight annule celle-ci) */
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(245, 234, 224, 0.1);
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem; /* 20px @ 16px base — PHASE 1.2.3 */
+  font-weight: 600;
+  line-height: 1.625rem; /* 26px — H3, DESIGN.md §3.5 */
+  letter-spacing: 0.04em; /* 0.8px à 20px — passe C */
+  color: var(--color-text-primary);
+  margin: 0 0 12px; /* H3 → contenu, §4 — effectif via `body h3` */
+}
+
+h4 {
+  font-family: var(--font-display);
+  font-size: 1.125rem; /* 18px @ 16px base — PHASE 1.2.3 */
+  font-weight: 600;
+  line-height: 1.5rem; /* 24px — H4, DESIGN.md §3.5 */
+  color: var(--color-text-primary);
+  margin: 0 0 8px; /* H4 → contenu, §4 — effectif via `body h4` */
+}
+
+small, .text-small {
+  font-size: 0.75rem; /* 12px @ 16px base — PHASE 1.2.3 */
+  line-height: 1.25rem; /* §3.5 */
+  color: rgba(245, 234, 224, 0.65);
+}
+
+/* === Nomenclature typographique (DESIGN.md 3.3 / 3.4) — remplacement Tailwind === */
+.t1 {
+  font-size: 0.875rem; /* 14px @ 16px base — t1 standard, corps de texte */
+  line-height: 1.5rem; /* §3.5 */
+}
+
+/* DESIGN.md §3.2bis / §3.4 v7.1.0 — 0 graisse 700 : le preflight Tailwind pose
+   `b, strong { font-weight: bolder }`, soit 700 sur un texte en 400. Toute mise en
+   valeur par <strong>/<b> devient la variante _bold (600) de son niveau.
+   Spécificité (0,0,2) pour passer devant le preflight injecté au runtime. */
+body strong, body b { font-weight: 600; }
+/* <code> = t1 en monospace (DESIGN.md §3.4 v7.1.0) — le preflight pose `font-size: 1em`. */
+body code { font-size: 0.875rem; line-height: 1.5rem; }
+
+.h2 { /* H2 sans graisse imposée (variante portée par font-normal / font-semibold) — DESIGN.md §3.3 v7.1.0 */
+  font-size: 1.375rem; /* 22px */
+  line-height: 1.75rem; /* §3.5 */
+}
+
+.t2 {
+  font-size: 0.75rem; /* 12px @ 16px base — t2, étiquettes/annotations */
+  line-height: 1.25rem; /* §3.5 */
+}
+
+.h3 {
+  font-size: 1.25rem; /* 20px @ 16px base — H3 (v7.1.0 : valait 1.375rem = 22px, erreur) */
+  line-height: 1.625rem;
+}
+
+.h4 {
+  font-size: 1.125rem; /* 18px @ 16px base — H4 (v7.1.0 : valait 1.25rem = 20px, erreur) */
+  line-height: 1.5rem;
+}
+
+.hidden {
+  display: none;
+}
+
+/* === Boutons (DESIGN.md 5.1) === */
+.btn-primary {
+  background: transparent;
+  color: var(--color-text-primary);
+  border: none;
+  border-bottom: 1.5px solid rgba(245, 234, 224, 0.5);
+  padding: 12px 0;
+  font-family: var(--font-body);
+  font-size: 0.75rem; /* 12px @ 16px base — PHASE 1.2.3 */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  /* Propriétés nommées au lieu de `all 350ms` ; le padding
+     n'est plus animé (il décalait la mise en page). Survol 180ms, appui 120ms. */
+  transition: border-bottom-color var(--dur-ui) ease, opacity var(--dur-press) ease-out;
+}
+
+.btn-primary:hover {
+  border-bottom-color: var(--color-text-primary);
+}
+
+/* Feedback :active dédié, indépendant du hover-lift (transition-slow
+   350ms ci-dessus, non modifié) : sans ceci le clic héritait la même durée que le
+   survol, perçue comme un temps de latence. Transition propre courte (120ms) sur
+   les mêmes propriétés que :hover, pour un retour quasi immédiat à l'appui. */
+.btn-primary:active {
+  border-bottom-color: var(--color-text-primary);
+  opacity: 0.6;
+}
+
+/* `.btn-secondary` SUPPRIMÉE : son seul usage, la sous-navigation des Paramètres,
+   est passé en `.nav-items` (DESIGN.md §7). */
+
+/* === Navigation romaine (DESIGN.md 7) === */
+.nav-items > span {
+  color: rgba(245, 234, 224, 0.5);
+  /* 11px/400 -> 12px/600 (§5.3 initial, base typographique empruntée à
+     `btn-action-standard`) -> 12px/400 : la nav romaine
+     (accueil + reste du logiciel, un seul point de règle partagé par les 5 usages de
+     `.nav-items`) repasse en variante STANDARD (§3.2bis : standard=400, jamais un
+     4e niveau de taille — la taille 12px, elle, ne bouge pas). Le 11px était le dernier
+     résidu de la fourchette floue "10-11px" éliminée à l'Étape 0bis ; le 600 emprunté à
+     `btn-action-standard` n'était qu'un point de départ, pas la cible finale.
+     La MÉCANIQUE d'état actif reste propre à la nav (§7), non touchée par ce changement :
+     repos = ivoire 0.5 sans soulignement, actif = ivoire plein + `border-bottom: 0.75px`.
+     `letter-spacing: 1px` est également propre à la nav (≠ 0.6px de §5.1), conservé. */
+  font-size: 0.75rem; /* 12px @ 16px base — t2/§3.4, variante standard */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: color var(--dur-ui) ease, opacity var(--dur-press) ease-out;
+}
+/* Retour à l'appui, absent jusqu'ici. */
+.nav-items > span:active {
+  opacity: 0.6;
+}
+.nav-items > span:hover {
+  color: #F5EAE0; /* Hover nav 100% ivoire, absent auparavant */
+}
+/* DESIGN.md §7 v7.1.0 — géométrie réservée dans TOUS les états : seule la couleur de la
+   bordure change à l'état actif. Avant, bordure + padding n'existaient qu'à l'actif et
+   l'item remontait de 2px dans la rangée centrée. */
+.nav-items > span {
+  border-bottom: 0.75px solid transparent;
+  padding-bottom: 3px;
+}
+.nav-items > span.active {
+  color: #F5EAE0;
+  border-bottom-color: #F5EAE0;
+}
+
+/* === Fond de page — gradient d'ambiance === */
+.bg-ambiance {
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -5%, rgba(163, 79, 54, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 88% 30%, rgba(97, 44, 38, 0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 800px 600px at 20% 75%, rgba(139, 66, 74, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 700px 500px at 90% 100%, rgba(97, 44, 38, 0.35) 0%, transparent 55%),
+    linear-gradient(155deg, #2A1826 0%, #1F1329 45%, #170D20 100%);
+  background-color: #1F1329;
+  /* `background-attachment:fixed` AJOUTÉ
+     PUIS RETIRÉ : la tentative de partager ce dégradé au pixel près avec <header>
+     (position:fixed) via cette propriété causait un bug d'affichage réel signalé par
+     L'auteur — glitchs/erreurs de rendu du dégradé (cartes, blocs mauve transparents
+     "sur fond page" §5.2bis, champs de saisie) sur toute l'app, cause connue :
+     `background-attachment:fixed` force un repaint coûteux de tout le calque à
+     chaque frame de scroll, particulièrement instable combiné au filtre SVG
+     `.grain-overlay` (feTurbulence) qui tourne au-dessus. Retiré — <header> reprend
+     un dégradé simplifié qui lui est propre (voir sa règle dédiée, index.html). */
+}
+.bg-ecole {
+  /* Onglet École (écrans 'ecole' et 'ecole_exercice') — fond demandé par l'auteur
+. Le dégradé est posé sur un calque FIXÉ à la fenêtre (::before ci-dessous),
+     pas sur ce conteneur qui s'allonge avec la page : les deux coins restent visibles quel
+     que soit le défilement. Volontairement PAS de `background-attachment:fixed` (bug de
+     rendu documenté sur .bg-ambiance). Grain teinté : voir « Thème de l'onglet École ». */
+  background: #131829;
+}
+.bg-ecole::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* sous .grain-overlay (z-0, placé après dans le DOM) et le contenu (z-10) */
+  pointer-events: none;
+  /* Même composition que .bg-ambiance (4 halos elliptiques + dégradé 155deg), transposée
+     en bleu : chaque teinte d'origine garde sa luminosité et sa saturation (même degré de
+     désaturation que les autres pages), seule la teinte passe au bleu. Le halo rose/terracotta
+     devient le bleu vif (teinte de #2957B3). Ajusté ensuite (trop sombre) : halos en vrai bleu vif
+     #2957B3, plus opaques, et base éclaircie autour du bleu foncé #202D56. */
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -5%, rgba(41, 87, 179, 0.75) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 88% 30%, rgba(41, 87, 179, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse 800px 600px at 20% 75%, rgba(41, 87, 179, 0.45) 0%, transparent 55%),
+    radial-gradient(ellipse 700px 500px at 90% 100%, rgba(41, 87, 179, 0.5) 0%, transparent 55%),
+    linear-gradient(155deg, #26325E 0%, #202D56 45%, #19234A 100%);
+}
+.bg-accueil {
+  background:
+    radial-gradient(ellipse 1000px 600px at 50% 30%, rgba(163, 79, 54, 0.3) 0%, transparent 65%),
+    linear-gradient(180deg, #221730 0%, #1A0F24 100%);
+}
+
+/* Grain de texture (DESIGN.md 5.5) — sur le fond mauve uniquement, jamais sur les cartes ivoire */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Était `filter: url(#grain)` (feTurbulence recalculé
+     sur toute la page, au-dessus du contenu, à chaque rafraîchissement). Même bruit, mêmes
+     paramètres (fréquence 0.35, 3 octaves, alpha 0.14), mais rendu une seule fois dans une
+     tuile de 256px raccordable (`stitchTiles`) puis répétée : rendu identique, sans coût au
+     défilement. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='3' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* === Cards === */
+.card {
+  position: relative; /* Contient l'overlay ::before ci-dessous */
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(45, 27, 61, 0.4) 0%, rgba(45, 27, 61, 0.7) 100%);
+  border: 1px solid rgba(245, 234, 224, 0.08);
+  /* border-radius retiré — PHASE 5 BLOC 3 : 0 nœud `.card` dans le DOM (l'app
+     utilise `.c-card`, components.css). Règle laissée en place pour ne pas
+     élargir le diff au-delà du périmètre "arrondis". */
+  padding: 24px; /* inset-large §4 — ex 36px (échelle luxe) */
+  backdrop-filter: var(--blur-light);
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), border-color var(--dur-ui) ease;
+}
+
+.card:hover {
+  border-color: rgba(245, 234, 224, 0.15);
+  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+/* Voile dégradé très subtil au survol ; rose #E96BAD (banni
+   DESIGN.md 1.1) remplacé par un voile ivoire neutre. Classe .card inutilisée
+   dans index.html au moment de cette correction (Matières/Formules migrées
+   vers .c-card) — corrigé quand même pour ne pas laisser une couleur bannie
+   en cas de réutilisation future. `border-radius: inherit` conservé : il suit
+   ce que `.card` déclare, quelle que soit la valeur — PHASE 5 BLOC 3 a retiré
+   l'arrondi de `.card` (0 nœud DOM), l'overlay hérite donc 0 comme son hôte,
+   et une réactivation future de `.card` le resynchronisera sans retouche ici. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(245, 234, 224, 0.06) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity var(--dur-ui) ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+/* === Form elements (DESIGN.md 5.3) === */
+/* La règle générique ci-dessous donnait aux boutons
+   radio (modale de scaling, seuls radios de l'app) une largeur de ~240px : la pastille
+   flottait loin de son libellé. Limité aux radios : les cases à cocher portent leurs
+   propres classes de taille (w-4…), qu'un sélecteur d'attribut écraserait. */
+input[type="radio"] {
+  width: auto;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 16px 24px; /* §4 — ex 18px 24px (échelle luxe) */
+  /* Fond mauve plat (--color-bg-primary, DESIGN.md 1.1) pour champs Builder sans .c-input */
+  background: var(--color-bg-primary);
+  border: 1px solid rgba(245, 234, 224, 0.08);
+  border-radius: var(--radius-input);
+  font-family: var(--font-body);
+  /* 13px -> t2 (12px, DESIGN.md 3.4). Arbitrage de l'auteur
+ : le texte de champ de saisie n'était rattaché à AUCUN des 3 niveaux
+     t1/t2/t3 — 13px venait de l'héritage `body` et tombait entre t2(12)
+     et t1(14), à égale distance des deux. Rattaché à t2 « données de moindre
+     priorité » et documenté en 3.4 par ce même bloc. Graisse laissée en 400
+     (t2 standard). Cette règle habille les champs SANS `.c-input` ; `.c-input`
+     porte la même migration dans components.css.
+     ⚠ Cette déclaration-ci est INERTE, conservée pour la seule lisibilité de la règle :
+     mesurée dans le DOM, elle perd contre le preflight Tailwind
+     `button, input, optgroup, select, textarea { font-size: 100% }` — spécificité
+     STRICTEMENT ÉGALE (0,0,0,1) et injecté au runtime par le CDN, donc après. C'est le
+     même piège que celui traité par l'Étape 0 sur h1..h4. La valeur effective est posée
+     par la parade `body input, ...` ci-dessous. */
+  font-size: 0.875rem; /* 14px — t1, saisie (DESIGN.md §3.4 v7.1.0, ex t2) */
+  line-height: 1.5rem; /* §3.5 */
+  color: var(--color-text-primary);
+  /* `backdrop-filter: blur(4px)` retiré (fond opaque : flou
+     invisible mais recalculé sur chaque champ) ; transition limitée à la bordure, au lieu de
+     `all 350ms`, pour que le focus soit quasi immédiat. */
+  transition: border-color var(--dur-press) ease;
+}
+
+/* Parade preflight sur le texte de saisie, calquée sur celle
+   de l'Étape 0 pour h1..h4 (même piège, même méthode, même périmètre minimal).
+   Le preflight Tailwind pose `font-size: 100%` sur les éléments de formulaire à
+   spécificité 0,0,0,1 et gagne à égalité par ordre d'injection : les champs SANS classe
+   de taille retombaient donc sur les 13px hérités de <body>, jamais sur la valeur
+   déclarée au-dessus. Montée de spécificité via un ancêtre déjà présent (<body>) soit
+   0,0,0,2, sans !important, insensible à l'ordre d'injection.
+   Reste INFÉRIEURE à une classe (0,0,1,0) : `.c-input` (12px) et les utilitaires de
+   taille posés intentionnellement (`t1` sur 2 champs du Builder) continuent de
+   prévaloir — aucune taille voulue n'est écrasée.
+   Périmètre strict : font-size uniquement, aucune autre propriété, aucune valeur
+   nouvelle (12px = t2, déjà déclarée ci-dessus). */
+body input, body textarea { font-size: 0.875rem; line-height: 1.5rem; } /* t1 (14px) - PHASE 8 */
+body select { font-size: 0.875rem; line-height: 1.5rem; } /* t1 (14px) — saisie = t1, DESIGN.md §3.4 v7.1.0 */
+
+/* Fond des <option> non conforme.
+   `background` posé sur <select> (`.c-input` ou style inline) ne se propage JAMAIS
+   au menu déroulant natif rendu par l'OS : sans cette règle, chaque <option>
+   calcule `background-color:transparent` et le popup retombe sur le blanc système
+   (texte ivoire illisible dessus). Constat direct : page Paramètres, les 2 <select>
+   de fusion de matières. Règle globale (pas scoped à Paramètres) : même mécanisme
+   sur tous les <select> de l'app (Builder inclus, École inclus), même défaut
+   partout où <option> n'a pas de fond explicite.
+   Texte t2 standard (12px/400, DESIGN.md§3.4/§3.2bis) — explicite plutôt que
+   reposé sur l'héritage accidentel (§3.4 documentait <option> comme "hors
+   nomenclature, hérité de body" ; hérite en fait déjà 12px via la parade
+   `body select` de style.css, mais la graisse n'était jamais posée). */
+option {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: 0.75rem; /* 12px, t2 */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 400;
+}
+
+/* Bug fond gris sur <select> : Chrome/
+   Edge Windows dessine le bouton-flèche natif avec le chrome UI du système
+   (gris clair), indépendant de tout `background` posé sur le <select> — visible
+   à droite de chaque <select> de l'app, quel que soit le fond par ailleurs
+   conforme. `appearance:none` retire ce contrôle natif (même geste que
+   `.c-checkbox`, déjà personnalisé pour la même raison) ; chevron ivoire redessiné
+   en CSS pur (2 dégradés linéaires, pas d'asset image) pour ne pas perdre
+   l'indication visuelle "ceci est un menu déroulant". */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  /* Fond TRANSPARENT : le <select> laisse
+     voir le gradient d'ambiance de la page (§6.1), exactement le même régime que les
+     boutons (`btn-action-*`, tous `background:transparent` + bordure seule, §5.1).
+     Seul le chevron est peint ici. `background-color` explicite car `.c-input` et la
+     règle `input,textarea,select` posent toutes deux un fond plat en raccourci. */
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(245, 234, 224, 0.5) 50%),
+    linear-gradient(135deg, rgba(245, 234, 224, 0.5) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 13px) calc(50% - 3px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(245, 234, 224, 0.15);
+  border-radius: 6px;
+  color: #F5EAE0;
+  font-size: 0.875rem; /* t1, saisie (DESIGN.md §3.4 v7.1.0) */
+  line-height: 1.5rem; /* §3.5 */
+  padding-left: 16px; /* texte après border-radius 6px, comme .c-input */
+  padding-right: 32px;
+}
+/* `.c-input` pose `background:#1F1329` en raccourci (0,1,0) : un raccourci
+   `background` réinitialise TOUJOURS `background-image` — il efface donc le chevron
+   ET repose un fond plat, alors que `select` seul (0,0,1) demande l'inverse.
+   Spécificité `select.c-input` (0,2,0) pour repasser au-dessus sans !important,
+   même geste que `.c-input.c-input--search.c-input--grown` (components.css). */
+select.c-input {
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(245, 234, 224, 0.5) 50%),
+    linear-gradient(135deg, rgba(245, 234, 224, 0.5) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 13px) calc(50% - 3px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  /* Même fond qu'au repos — feedback focus porté par border-color + box-shadow */
+  background: var(--color-bg-primary);
+  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.15);
+}
+/* Le <select> reste transparent au focus aussi (le raccourci `background` de la règle
+   ci-dessus reposerait un fond plat ET effacerait le chevron). Déclaré APRÈS elle :
+   spécificité strictement égale (0,0,1,1), c'est l'ordre qui tranche. */
+select:focus {
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(245, 234, 224, 0.5) 50%),
+    linear-gradient(135deg, rgba(245, 234, 224, 0.5) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 13px) calc(50% - 3px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* DESIGN.md 6.1 — l'outline reste la garantie WCAG (fonctionne même avec
+   border-radius/overflow:hidden, contrairement à un box-shadow seul) ; le glow
+   ci-dessous est un ajout PHASE 5.3 purement esthétique, en complément, pas en
+   remplacement. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(255, 213, 79, 0.15);
+}
+
+/* === Badges (DESIGN.md 5.4) === */
+.badge-famille {
+  display: inline-block;
+  padding: 6px 12px;
+  /* Border-radius RESTAURÉ. Le retrait du Bloc 3 reposait
+     sur « 0 nœud `.badge-famille` dans le DOM », affirmation RÉFUTÉE par mesure directe :
+     4 nœuds réels sont rendus dans l'autocomplete d'ingrédient du Builder (index.html,
+     `<span class="badge-famille t2">`, sous `x-show` du champ de recherche — d'où
+     l'absence au DOM tant qu'on n'a pas saisi, ce qui explique le faux négatif de
+     l'audit). La valeur d'origine était `var(--radius-badge)` = 4px, soit exactement la
+     valeur canonique des badges (DESIGN.md 5.1bis) : réécrite en dur, le token ayant été
+     supprimé par le même nettoyage. 0 changement par rapport à l'état d'avant le Bloc 3. */
+  border-radius: 4px;
+  font-family: var(--font-body);
+  /* Rattaché à t2_bold (12px/600, DESIGN.md 3.4).
+     MESURE PRÉALABLE : la taille EFFECTIVE de ce badge n'était pas 10px mais 12px —
+     le nœud porte aussi l'utilitaire Tailwind `t2` (0.75rem) dans index.html
+     (ligne du badge de famille de l'autocomplete d'ingrédient du Builder), de même
+     spécificité de classe (0,0,1,0) mais injecté plus tard par le CDN, donc gagnant.
+     La déclaration 0.625rem ne s'appliquait jamais. Alignée sur 0.75rem pour cesser
+     de mentir : 0 changement de rendu sur la taille, la migration réelle porte sur
+     la graisse (700, absente de la charte 3.2bis) -> 600. */
+  font-size: 0.75rem; /* 12px @ 16px base — t2, DESIGN.md 3.4 */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+
+/* Mêmes tokens que .badge-famille, thème sombre.
+   La bordure/espacement au-dessus du lien sont déjà portés par les classes
+   Tailwind (pt-4 border-t) du conteneur .scentree-info dans index.html : ici on
+   ne fixe que ce que .badge-famille ne couvre pas (taille) et la couleur du lien. */
+.scentree-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  /* border-radius retiré — PHASE 5 BLOC 3 : 0 nœud `.scentree-badge` dans le DOM. */
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.scentree-link {
+  /* PHASE 5.15 : ivoire (était var(--color-success), collision sémantique
+     avec l'état "succès" — un lien n'en est pas un — cf. DESIGN.md§5.9). */
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+/* === Dégradé formules par famille olfactive ===
+   .formule-card porte le dégradé (getGradientCssFormule) en background, avec un
+   padding qui le laisse visible comme un cadre/accent coloré autour du panneau
+   intérieur (.formule-card__fond-mauve), lequel porte le contenu réel de la
+   carte — non utilisé dans le DOM actuel (l'app utilise .c-card/.c-card--accent
+   pour les cartes formule), conservé pour référence historique. PHASE 6.1 Bloc A :
+   panneau intérieur repassé en mauve profond (était ivoire, DESIGN.md 5.2 pré-4.6). */
+.formule-card {
+  /* border-radius retiré — PHASE 5 BLOC 3 : 0 nœud, cf. commentaire ci-dessus
+     ("non utilisé dans le DOM actuel, conservé pour référence historique"). */
+  padding: 12px;
+  transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+
+.formule-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.formule-card__fond-mauve {
+  background: var(--gradient-card-mauve);
+  color: var(--color-text-primary);
+  padding: 24px;
+  /* border-radius retiré — PHASE 5 BLOC 3 : 0 nœud (dépendait de `.formule-card`,
+     morte elle aussi) ; c'était le seul `calc()` d'arrondi de l'app. */
+}
+
+.scentree-link:hover {
+  /* PHASE 5.15 : règle réactivée — la classe Tailwind `underline` posée en
+     dur sur les 2 <a> (même sélecteur 0,1,0, injectée après ce fichier)
+     forçait le soulignement en permanence et neutralisait ce hover. Retirée
+     du markup index.html, cette règle redevient la seule source. */
+  text-decoration: underline;
+}
+
+/* `.badge-pourcentage` SUPPRIMÉE — PHASE 5 BLOC 3bis (5.17), arbitrage de l'auteur
+. Classe morte : 0 référence dans index.html ET dans js/ (contrôlé
+   littéralement et via les liaisons `:class` dynamiques, contrairement à
+   `.alias-score-*` qui n'apparaît qu'en `:class` et reste bien vivante). Elle
+   déclarait 11px/700, deux valeurs hors charte (11px hors des niveaux t1/t2/t3,
+   graisse 700 interdite par 3.2bis) : plutôt que de migrer une règle sans porteur,
+   suppression — même traitement que `.c-toast` au lot arrondis (commit 395e354). */
+
+/* === Animations (DESIGN.md 7.2) === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 250 -> 120ms : on change d'écran des dizaines de fois par
+   jour, le fondu doit rester à peine perceptible. */
+.screen {
+  animation: fadeIn var(--dur-press) ease-out;
+}
+
+/* === Marges extérieures écran (DESIGN.md 4, horizontal uniquement) === */
+.px-marge-ecran {
+  padding-left: var(--marge-ecran);
+  padding-right: var(--marge-ecran);
+}
+
+/* === Traçabilité original_reference === */
+.ingredient-original {
+  display: inline;
+  font-style: italic;
+  color: rgba(245, 234, 224, 0.5);
+  font-size: 0.75rem; /* t2 — v7.1.0, ex 0.9em = 12,6px hors nomenclature */
+  line-height: 1.25rem; /* §3.5 */
+  margin-left: 12px;
+}
+
+/* L'override ci-dessous (mauve atténué pour .ingredient-original
+   dans .c-card/.c-modal-card) datait de la Phase 1.3.7, quand ces cartes étaient
+   ivoire (#F5EAE0) : l'ivoire à 50% d'opacité y devenait quasi invisible. Ces
+   la règle
+   .ingredient-original de base (ivoire atténué) s'y applique directement sans
+   avoir besoin de ce descendant, supprimé. */
+
+/* === Badge de score — Review Panel Alias ===
+   Mêmes tokens que .badge-famille (`.badge-pourcentage`, autrefois citée ici, est
+   classe morte), palette DESIGN.md (pas de
+   couleurs génériques web) : rose=très probable, ambre=probable, gris-mauve=incertain. */
+.alias-score-high,
+.alias-score-medium,
+.alias-score-low {
+  display: inline-block;
+  padding: 4px 10px;
+  /* Border-radius RESTAURÉ. Le retrait du Bloc 3 affirmait
+     « 0 nœud `.alias-score-*` (le panneau Review Alias rend ses scores sans ces
+     classes) » : FAUX sur les deux volets. index.html lie bien
+     `:class="getAliasScoreClass(candidate)"`, qui retourne alias-score-high/medium/low
+     (app.js, selon `candidate.confiance` puis `score_similitude`) ; 3 nœuds portant ces
+     classes ont été rendus et mesurés (92%/70%/40%). Le faux négatif vient de la double
+     condition d'affichage : panneau ouvert ET au moins un candidat `pending_review` —
+     les données n'en contenaient aucun.
+     Valeur : `var(--radius-pill)` valait 18px, HORS des 4 valeurs canoniques
+     (DESIGN.md 5.1bis) — on ne restaure donc pas le 18px mais la valeur canonique
+     `pill`, conforme à la nature d'indicateur de score et à la convention de l'app
+     (les pills y sont servies par `rounded-full` Tailwind = 9999px). */
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  /* 11px/700 -> t3_bold (10px/600, DESIGN.md 3.4).
+     Arbitrage de l'auteur : rattachement par COHÉRENCE DE FAMILLE avec les
+     autres badges migrés dans ce bloc (`.c-badge-status` depuis supprimé, `.c-flag`,
+     `.c-badge-conclusion`, tous t3_bold), et non par proximité de taille d'origine —
+     11px était exactement équidistant de t2(12px) et t3(10px), la taille seule ne
+     pouvait pas trancher. Graisse 700 absente de la charte (3.2bis). */
+  font-size: 0.625rem; /* 10px @ 16px base — t3, DESIGN.md 3.4 */
+  line-height: 1.0625rem; /* §3.5 */
+  font-weight: 600;
+}
+
+/* Couleurs dédiées (pas var(--color-success)/var(--color-focus)) — ces
+   variables valent désormais #4CAF50/#FFD54F aussi, la
+   duplication n'est plus nécessaire pour éviter rose/ambre mais reste
+   inoffensive ; non retouché pour limiter le diff. */
+.alias-score-high {
+  background: #4CAF50;
+  color: var(--color-bg-primary);
+}
+
+.alias-score-medium {
+  background: #FFD54F;
+  color: var(--color-bg-primary);
+}
+
+.alias-score-low {
+  background: var(--color-border-default);
+  color: var(--color-text-primary);
+}
+
+/* =============================================================================
+   TRANSITIONS FLUIDES + MICRO-ANIMATIONS
+   =============================================================================
+   Portée volontairement restreinte aux sélecteurs RÉELLEMENT présents dans le
+   DOM de cette app (vérifiés dans index.html) — pas de règles mortes du type
+   .import-tabs/.preview-card/.modal-item/.form-input, qui n'existent pas ici
+   (l'app utilise des classes Tailwind inline + Alpine, pas ces noms).
+   Volontairement PAS repris du brouillon (contraire à DESIGN.md §13
+   "RESTRICTIONS ABSOLUES") :
+   - @keyframes pulse/bounce en boucle infinie sur les badges : "❌ Pas
+     d'animations bouncy ou playful" — une pulsation infinie évoque une
+     notification d'app mobile, pas un boudoir Art Nouveau.
+   - Barre de progression animée par keyframe sur `width` : nécessiterait une
+     custom property par barre posée en HTML (hors périmètre CSS-only de cette
+     phase) et anime une propriété non accélérée GPU — au lieu de ça, la
+     transition CSS ci-dessous sur .h-full suffit (elle se déclenche déjà
+     automatiquement à chaque changement du :style="width" réactif d'Alpine).
+   ============================================================================= */
+
+/* --- Boutons : lift au survol, SAUF les boutons dont le hover est déjà
+   spécifié par DESIGN.md 5.1 — combiner les deux créerait un mouvement
+   incohérent sur le même bouton (raisonnement d'origine, conservé).
+   PHASE 5 BLOC 7 (5.18) : les 3 familles actées rejoignent l'exclusion pour
+   exactement ce motif — §5.1 définit leur hover de façon exhaustive
+   (btn-action-standard/mineure : "SEULE la bordure s'intensifie" ;
+   btn-action-majeure : fond du pavé à ivoire 0.15). Un translateY + ombre
+   par-dessus serait un 2e effet non spécifié. `.btn-primary` (legacy style.css)
+   reste dans la liste bien qu'il n'ait plus aucun porteur — code mort à traiter
+   en Phase 8.1, hors périmètre 5.18. --- */
+/* Audit mouvement :
+   - soulèvement CONSERVÉ mais 350 -> 180ms, propriétés nommées au lieu de `all` ;
+   - retour à l'appui ajouté (scale 0.97, 120ms) — avant, l'appui ne faisait qu'annuler le
+     soulèvement ;
+   - exclusions étendues aux boutons soulignés (`.btn-secondary`, `.c-btn-secondary`) et aux
+     chips (`.c-tag-chip`) : ils ont leur propre retour, un soulèvement s'y ajoutait ;
+   - `:not(:disabled)` sur survol et appui : l'ancienne règle `button:disabled:hover`
+     (spécificité 0,2,1) perdait contre celle-ci (0,5,1) et ne neutralisait rien. */
+button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip) {
+  transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out),
+              color var(--dur-ui) ease, background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, opacity var(--dur-ui) ease;
+}
+
+button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip):not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip):not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+  transition-duration: var(--dur-press);
+}
+
+/* La plupart des boutons désactivés (Valider cette
+   étape, Confirmer la conversion École, Sauvegarder…) ne changeaient pas d'aspect :
+   le clic ne faisait rien sans qu'on voie pourquoi. Style commun ; les utilitaires
+   `disabled:opacity-*` posés localement restent prioritaires (spécificité plus forte). */
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- Badges : la « respiration » au survol (scale 1.05) est SUPPRIMÉE — audit mouvement
+ (M4) : ces badges ne sont pas cliquables, grossir au survol suggérait le
+   contraire. --- */
+
+/* --- Checkboxes : composant personnalisé .c-checkbox (components.css, 1.3.11) —
+   remplace ce style natif générique partout dans l'app (filtres origine/statut/
+   confiance). Plus de règle native ici pour éviter un double-style conflictuel. --- */
+
+/* Barres de progression / répartition : transition déplacée sur `.c-barre-remplissage`
+   (components.css) — passe B mouvement,. */
+
+/* `will-change: transform` sur .card/.formule-card SUPPRIMÉ — audit mouvement :
+   aucun nœud ne porte ces classes, la règle ne servait à rien. */
+
+/* =============================================================================
+   MICRO-DÉTAILS + POLISH
+   =============================================================================
+   Volontairement PAS repris du brouillon :
+   - .btn-primary en dégradé vert plein (#228B22...) : contredit directement
+     DESIGN.md 5.1, qui documente .btn-primary comme un bouton TRANSPARENT à
+     soulignement animé ("Underline Sophistiqué") — déjà implémenté et testé
+     dans toutes les phases précédentes. Un remplissage vert casserait ce
+     langage visuel partout dans l'app d'un coup.
+   - Couleurs hors palette (#228B22, #32CD32, #90EE90, #A9A9A9, "Rose Vif"
+     #FFD5D5) : "❌ Pas de HEX colors hors palette définie" (DESIGN.md §13).
+   - .status-brouillon/validee/archivee avec un mapping ambré/vert/gris inédit :
+     l'app a DÉJÀ un mapping établi et utilisé partout ailleurs (brouillon=
+     ambré #E08A1E, validée=rose/Floral #E96BAD, archivée=gris-mauve #6B5B7B,
+     visible dans formule-card/modal détail/versions) — un second mapping
+     contradictoire créerait une incohérence visuelle, pas de la finesse.
+   - Ornements ◆/✦ avant h2/h3 : absents des 6 éléments de signature visuelle
+     documentés (DESIGN.md §12) ; risque réel de surcharge visuelle sur les
+     nombreux h3 déjà en place (Ingrédients, Notes, Versions, Profil olfactif…).
+   - Lettrine (::first-letter) et override global de `label` : le premier est
+     hors sujet pour une UI dense en données à 13px ; le second entrerait en
+     conflit avec les labels déjà stylés au cas par cas via Tailwind partout
+     dans l'app (risque de régression visuelle, pas d'amélioration).
+   - .loading / .modal-content / .form-section / .accordion-section / hr /
+     .divider : classes/tags absents du DOM réel de cette app (vérifié) —
+     aucune de ces règles ne s'appliquerait à quoi que ce soit.
+   Le blur header/sidebar/modals a été ajusté directement dans index.html sur
+   les vrais éléments (header, aside, les 6 overlays de modal) en utilisant les
+   paliers DESIGN.md 9.1 (Medium 8px chrome persistant, Heavy 12px modals) —
+   pas les valeurs 10px/4px du brouillon qui ne correspondent à aucun palier
+   documenté.
+   ============================================================================= */
+
+/* --- Scrollbar (WebKit + Firefox), palette réelle. --- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(245, 234, 224, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 91, 123, 0.4);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 91, 123, 0.6);
+}
+
+/* =============================================================================
+   ACCESSIBILITÉ : prefers-reduced-motion
+   =============================================================================
+   Ne coupe QUE le mouvement purement décoratif (lift au survol des cards/
+   boutons, respiration des badges, grain de texture, fade d'entrée des
+   écrans). Les transitions fonctionnelles qui aident à comprendre un
+   changement d'état (ouverture de panel, apparition d'un message d'erreur,
+   focus visible, croissance des barres de répartition .h-full qui reflète une
+   vraie donnée) ne sont pas touchées ici — elles vivent soit hors de ce
+   fichier (x-transition Alpine dans index.html), soit sont volontairement
+   exclues ci-dessous. Le feedback :active est également
+   laissé intact : sa durée est déjà quasi-instantanée, sans à-coup de mouvement
+   perceptible pour un utilisateur sensible aux animations. === */
+@media (prefers-reduced-motion: reduce) {
+  /* Audit mouvement : aucun déplacement ni changement d'échelle (soulèvements,
+     retours d'appui en scale, modales Alpine) ; les fondus d'opacité restent. */
+  .card,
+  .formule-card,
+  button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip) {
+    transition: none;
+  }
+
+  .card:hover,
+  .formule-card:hover,
+  button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip):not(:disabled):hover,
+  button:not(.btn-primary):not(.btn-action-standard):not(.btn-action-mineure):not(.btn-action-majeure):not(.btn-secondary):not(.c-btn-secondary):not(.c-tag-chip):not(:disabled):active,
+  .c-card.cursor-pointer:hover,
+  .c-card.cursor-pointer:active,
+  .c-fam-chip:active,
+  .c-tag-chip:active,
+  .btn-action-majeure:active .track-label,
+  .c-checkbox:active {
+    transform: none;
+  }
+
+  .card::before {
+    transition: none;
+  }
+
+  .c-checkbox {
+    transition: none;
+  }
+
+  .screen {
+    animation: none;
+  }
+
+  /* `x-transition` nu d'Alpine pose un `transform: scale()` en style inline à l'ouverture
+     des modales et bandeaux : neutralisé, le fondu d'opacité est conservé. */
+  [x-transition] {
+    transform: none !important;
+  }
+
+  /* Effet de grain (filter: url(#grain), feTurbulence SVG) : purement
+     décoratif, coûteux au repaint — masqué plutôt que "réduit" car il n'a pas
+     de palier intermédiaire pertinent. */
+  .grain-overlay {
+    display: none;
+  }
+
+  /* Passe B mouvement : toasts en fondu seul, sans glissement. */
+  .c-toast-cache,
+  .c-toast-cache-haut {
+    transform: none;
+  }
+}
+
+/* =============================================================================
+   PRÉFÉRENCES SYSTÈME
+   =============================================================================
+   Transparence réduite : surfaces translucides rendues opaques, sans flou ni grain.
+   (Firefox ne transmet ce réglage qu'à partir de versions récentes ; sans effet sinon.)
+   Contraste renforcé : textes secondaires (ivoire 30-70 %) remontés à 85 %, bordures
+   discrètes (10-20 %) à 45 %, chips de famille non sélectionnées à 60 %. */
+@media (prefers-reduced-transparency: reduce) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .c-entete::before {
+    background: #1F1329;
+  }
+  .c-modal-overlay {
+    background: rgba(10, 5, 14, 0.88);
+  }
+  .grain-overlay {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body .text-ivoire\/30,
+  body .text-ivoire\/40,
+  body .text-ivoire\/50,
+  body .text-ivoire\/60,
+  body .text-ivoire\/70,
+  body .nav-items span,
+  body .btn-action-mineure,
+  body .c-input::placeholder {
+    color: rgba(245, 234, 224, 0.85);
+  }
+  body .border-ivoire\/10,
+  body .border-ivoire\/15,
+  body .border-ivoire\/20,
+  body .c-card,
+  body .c-input,
+  body .c-block-mauve,
+  body .c-fam-chip-group {
+    border-color: rgba(245, 234, 224, 0.45);
+  }
+  body .c-fam-chip {
+    opacity: 0.6;
+  }
+  body .c-fam-chip.is-selected {
+    opacity: 1;
+  }
+}
+
+/* Entrée sélectionnée au clavier dans les autocomplétions (naviguerSuggestions, app.js). */
+.is-suggestion-active {
+  background: rgba(245, 234, 224, 0.12);
+  box-shadow: inset 2px 0 0 rgba(245, 234, 224, 0.6);
+}
+
+/* La navigation se décalait horizontalement d'un écran à l'autre :
+   la barre de défilement apparaissait sur les écrans longs et disparaissait sur les
+   courts, ce qui changeait la largeur utile. Sa place est désormais toujours réservée. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* === Thème de l'onglet École ===
+   Tout ce qui s'affiche sous .bg-ecole (écrans 'ecole' et 'ecole_exercice', bandeau et
+   modales compris) remplace le mauve par la palette École : bleu électrique #2E96D2,
+   bleu foncé #202D56, bleu vif #2957B3. Le texte reste ivoire. Les surfaces sur
+   lesquelles on lit (cartes, modales) reprennent le design des cartes des autres pages, en bleu. */
+.bg-ecole {
+  --color-bg-primary: #202D56;
+  --color-bg-void: #162041;
+  --color-border-default: #6E81B4;
+  /* Cartes/modales : même design que les autres pages (dégradé 155deg en 3 tons), transposé
+     dans la base bleue du fond École. */
+  --gradient-card-mauve: linear-gradient(155deg, #26325E 0%, #202D56 45%, #19234A 100%);
+}
+.bg-ecole .c-input,
+.bg-ecole .c-menu-lien {
+  background: #202D56;
+}
+.bg-ecole .c-input.c-input--search {
+  background: transparent;
+}
+/* Fonds mauves posés en style inline dans le HTML de l'onglet. */
+.bg-ecole [style*="background:#1F1329"],
+.bg-ecole [style*="background: #1F1329"] {
+  background: #202D56 !important;
+}
+.bg-ecole .c-checkbox:checked::after {
+  border-color: #202D56;
+}
+.bg-ecole .c-entete::before {
+  background: rgba(32, 45, 86, 0.62);
+}
+.bg-ecole .c-entete::after {
+  background: linear-gradient(to bottom, rgba(22, 32, 65, 0.45), transparent);
+}
+.bg-ecole .c-modal-overlay {
+  background: rgba(22, 32, 65, 0.5);
+}
+.bg-ecole .grain-overlay {
+  /* Grain plus marqué sur l'onglet École, teinté bleu clair (#B0D0ED, alpha 0.3) pour s'accorder aux bleus. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='3' stitchTiles='stitch' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 0.69  0 0 0 0 0.82  0 0 0 0 0.93  0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#g)'/%3E%3C/svg%3E");
+}
+
+/* Pop-ups, menus déroulants, infobulles et toasts affichés pendant l'onglet École : passés
+   aux bleus École, y compris ceux placés hors du conteneur .bg-ecole (d'où `body:has()`). */
+body:has(.bg-ecole) .bg-\[\#1F1329\],
+body:has(.bg-ecole) [style*="background:#1F1329"],
+body:has(.bg-ecole) [style*="background: #1F1329"],
+body:has(.bg-ecole) .save-indicator__detail,
+body:has(.bg-ecole) .c-menu-lien {
+  background: #202D56 !important;
+}
+body:has(.bg-ecole) .c-toast {
+  background: #19234A;
+}
+body:has(.bg-ecole) .c-modal-card {
+  background: linear-gradient(155deg, #26325E 0%, #202D56 45%, #19234A 100%);
+}
+body:has(.bg-ecole) .c-modal-overlay {
+  background: rgba(25, 35, 74, 0.55);
+}

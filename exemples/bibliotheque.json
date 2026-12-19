@@ -1,0 +1,543 @@
+{
+  "version": "7.1",
+  "matieres": [
+    {
+      "numero_cas": "8016-38-4",
+      "tenue": null,
+      "usages_parfumerie": "Cœur floral frais, classique des colognes.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-neroli",
+      "nom": "Néroli",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "fleur d'oranger",
+        "frais",
+        "naturel"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Floral",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    },
+    {
+      "numero_cas": "8014-17-3",
+      "tenue": null,
+      "usages_parfumerie": "Tête amère et verte, proche du néroli.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-petitgrain",
+      "nom": "Petit-grain",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "vert",
+        "boisé",
+        "naturel"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Hespéridé",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    },
+    {
+      "numero_cas": "8000-25-7",
+      "tenue": null,
+      "usages_parfumerie": "Tête aromatique et camphrée.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-romarin",
+      "nom": "Romarin",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "camphré",
+        "herbacé",
+        "naturel"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Aromatique",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    },
+    {
+      "numero_cas": "8002-73-1",
+      "tenue": null,
+      "usages_parfumerie": "Cœur poudré et précieux.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-iris",
+      "nom": "Iris",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "poudré",
+        "beurré",
+        "naturel"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Floral",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    },
+    {
+      "numero_cas": "8006-87-9",
+      "tenue": null,
+      "usages_parfumerie": "Fond boisé, crémeux et lacté.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-santal",
+      "nom": "Santal",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "boisé",
+        "crémeux",
+        "naturel"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Boisé",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    },
+    {
+      "numero_cas": "94350-09-1",
+      "tenue": null,
+      "usages_parfumerie": "Fond dense, boisé et animal.",
+      "presence_naturelle": null,
+      "commentaires": null,
+      "odor_type": null,
+      "odor_strength": null,
+      "noms_commerciaux": [],
+      "designation_chimique": [],
+      "blenders_resume": null,
+      "lien_securite_externe": null,
+      "source": "Exemple",
+      "date_maj_fiche": "2026-01-15",
+      "id": "ref-ex-oud",
+      "nom": "Oud",
+      "scentree_id": null,
+      "scentree_url": null,
+      "fournisseur": "",
+      "dilution": "",
+      "cout_par_gramme": null,
+      "quantite_totale_g": null,
+      "date_achat": null,
+      "tags": [
+        "boisé",
+        "animal",
+        "fumé"
+      ],
+      "limite_ifra_pct": null,
+      "notes": "",
+      "status": "active",
+      "alias_of_id": null,
+      "alias_of_nom": null,
+      "merged_date": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "type_matiere": "commerciale",
+      "famille_olfactive": "Boisé",
+      "reference_id": null,
+      "fournisseurs_connus": [
+        "Fournisseur exemple"
+      ],
+      "sources": [
+        {
+          "nom": "Exemple",
+          "url": null,
+          "date": "2026-01-15"
+        }
+      ]
+    }
+  ],
+  "accords": [
+    {
+      "id": "bib-acc-ex-poudre",
+      "nom": "Accord poudré",
+      "type": "accord",
+      "origin": "bibliotheque",
+      "parent_id": null,
+      "version_label": null,
+      "est_version_active": true,
+      "categorie": "Floral",
+      "statut": "validée",
+      "ingredients": [
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-iris",
+          "matiere_nom": "Iris",
+          "poids_g": null,
+          "poids_parts": 2,
+          "unite": "parts",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-ionone",
+          "matiere_nom": "Bêta-ionone",
+          "poids_g": null,
+          "poids_parts": 3,
+          "unite": "parts",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-musc",
+          "matiere_nom": "Musc polycyclique",
+          "poids_g": null,
+          "poids_parts": 5,
+          "unite": "parts",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        }
+      ],
+      "poids_total_cible_g": null,
+      "concentration_cible_pct": null,
+      "notes": "Accord externe de démonstration.",
+      "score_compatibilite": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "conclusion_ecole": null,
+      "methode_ecole": null,
+      "origine_ecole": null,
+      "createur": "Exemple"
+    }
+  ],
+  "formules": [
+    {
+      "id": "bib-fm-ex-cologne",
+      "nom": "Cologne de démonstration",
+      "type": "formule",
+      "origin": "bibliotheque",
+      "parent_id": null,
+      "version_label": null,
+      "est_version_active": true,
+      "categorie": "Hespéridé",
+      "statut": "validée",
+      "ingredients": [
+        {
+          "matiere_id": "mp-ex-bergamote",
+          "matiere_nom": "Bergamote",
+          "poids_g": 35,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-citron",
+          "matiere_nom": "Citron",
+          "poids_g": 25,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-petitgrain",
+          "matiere_nom": "Petit-grain",
+          "poids_g": 15,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-neroli",
+          "matiere_nom": "Néroli",
+          "poids_g": 10,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-romarin",
+          "matiere_nom": "Romarin",
+          "poids_g": 5,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-musc",
+          "matiere_nom": "Musc polycyclique",
+          "poids_g": 10,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        }
+      ],
+      "poids_total_cible_g": 100,
+      "concentration_cible_pct": 100,
+      "notes": "Formule externe de démonstration, inventée pour cet exemple.",
+      "score_compatibilite": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "conclusion_ecole": null,
+      "methode_ecole": null,
+      "origine_ecole": null
+    },
+    {
+      "id": "bib-fm-ex-santal",
+      "nom": "Santal de démonstration",
+      "type": "formule",
+      "origin": "bibliotheque",
+      "parent_id": null,
+      "version_label": null,
+      "est_version_active": true,
+      "categorie": "Boisé",
+      "statut": "validée",
+      "ingredients": [
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-santal",
+          "matiere_nom": "Santal",
+          "poids_g": 30,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": null,
+          "reference_id": "ref-ex-iris",
+          "matiere_nom": "Iris",
+          "poids_g": 5,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-iso",
+          "matiere_nom": "Tétraméthyl acétyloctahydronaphtalène",
+          "poids_g": 35,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        },
+        {
+          "matiere_id": "mp-ex-musc",
+          "matiere_nom": "Musc polycyclique",
+          "poids_g": 30,
+          "poids_parts": null,
+          "unite": "g",
+          "flag": null,
+          "notes": "",
+          "original_reference": null,
+          "is_alias": false,
+          "alias_reason": "none"
+        }
+      ],
+      "poids_total_cible_g": 100,
+      "concentration_cible_pct": 100,
+      "notes": "Formule externe de démonstration, inventée pour cet exemple.",
+      "score_compatibilite": null,
+      "cree_le": "2026-01-15T09:00:00.000Z",
+      "modifie_le": "2026-01-15T09:00:00.000Z",
+      "conclusion_ecole": null,
+      "methode_ecole": null,
+      "origine_ecole": null
+    }
+  ],
+  "meta": {
+    "modifie_le": "2026-01-15T09:00:00.000Z",
+    "source": "Jeu d'exemple de L'Orgue",
+    "note": "Données fictives de démonstration."
+  }
+}

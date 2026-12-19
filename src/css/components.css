@@ -1,0 +1,1160 @@
+/* components.css — L'Orgue V3, Phase 1.2
+ * 8 composants core réutilisables, préfixe .c- pour rester isolés des
+ * classes déjà en usage dans style.css (évite toute collision avec les
+ * pages Matières/Formules/Paramètres existantes — intégration Phase 1.3).
+ * Valeurs reprises littéralement de DESIGN.md v3.3 (sections 1, 3, 5, 9, 10) ;
+ * Input/Modal/Toast = propositions validées par l'auteur (non spécifiées
+ * dans DESIGN.md).
+ */
+
+/* === 1. BUTTON (DESIGN.md 5.1) === */
+
+/* `.c-btn-primary`, `.c-btn-secondary` : SUPPRIMÉES. Les 3 derniers `.c-btn-secondary`
+   (conclusion d'exercice, type à créer) étaient des sélecteurs d'état : migrés en
+   Switch. */
+/* === 1bis. LES 3 FAMILLES DE BOUTONS ACTÉES (DESIGN.md 5.1, v6.2.2) ===
+   Implémentation réelle. L'Étape 0bis avait acté ces
+   3 familles en DOCUMENTATION SEULE : 0 occurrence dans le code jusqu'ici, et
+   les classes que §5.1 annonçait supprimées (`.c-btn-primary`, `bg-gris-mauve`)
+   étaient toujours en place. Valeurs reprises littéralement de §5.1, à 3
+   précisions près, toutes tracées :
+   - `font-family` : `var(--font-body)` au lieu du littéral 'Libre Baskerville'
+     écrit dans §5.1 — même valeur, idiome du fichier (jamais de police en dur).
+   - `cursor: pointer` : non traité par §5.1, repris des classes remplacées
+     (les <button> natifs ont `cursor: default`) — préservation de comportement
+     existant, pas une valeur nouvelle.
+   - `transition` sur standard/mineure : non traité par §5.1, dérivé de §9/§7.1
+     (Fast/Base 250ms) et repris des classes remplacées, qui l'avaient déjà.
+   Les 3 familles ne portent volontairement AUCUN état actif/sélectionné : §5.1ter
+   tranche qu'un sélecteur d'état persistant est un Switch, jamais une famille de
+   bouton. Les boutons à état de l'app relèvent donc de §5.1ter, pas d'ici. */
+
+/* Action de premier niveau — remplace `.c-btn-secondary` (§5.1 : le souligné
+   devient l'action de premier niveau, fusion avec le rôle de l'ancien "Sceau"). */
+.btn-action-standard {
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(245, 234, 224, 0.45);
+  font-family: var(--font-body);
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #F5EAE0; /* ivoire pur en toute circonstance, §5.1 */
+  cursor: pointer;
+  transition: border-color var(--dur-ui) ease, opacity var(--dur-press) ease-out;
+}
+/* hover = SEULE la bordure s'intensifie, 0 changement de couleur de texte (§5.1). */
+.btn-action-standard:hover {
+  border-bottom-color: #F5EAE0;
+}
+/* Retour à l'appui, absent jusqu'ici : bordure pleine et
+   opacité réduite le temps de l'appui (120ms). Même mécanique pour la version mineure. */
+.btn-action-standard:active {
+  border-bottom-color: #F5EAE0;
+  opacity: 0.6;
+}
+
+/* Version réduite/discrète — remplace le doublon `.btn-secondary` (legacy
+   style.css) relevé par l'audit, fusionné ici en une seule classe. */
+.btn-action-mineure {
+  padding: 3px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(245, 234, 224, 0.3);
+  font-family: var(--font-body);
+  font-size: 0.6875rem; /* 11px — délibérément sous le standard (12px), décision actée §5.1 */
+  line-height: 1.125rem; /* §3.5 */
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: rgba(245, 234, 224, 0.65);
+  cursor: pointer;
+  transition: border-color var(--dur-ui) ease, color var(--dur-ui) ease, opacity var(--dur-press) ease-out;
+}
+.btn-action-mineure:hover {
+  border-bottom-color: rgba(245, 234, 224, 0.65);
+  color: #F5EAE0;
+}
+.btn-action-mineure:active {
+  border-bottom-color: #F5EAE0;
+  color: #F5EAE0;
+  opacity: 0.6;
+}
+
+/* Action majeure — remplace `.c-btn-primary` (ancien "Sceau") ET le bouton à
+   fond plein orphelin `bg-gris-mauve`. Mécanique toggle pill EXACTE, pas un
+   cadre à fond plein : piste externe 45.5px ⊃ pavé intérieur 32px résultant
+   (45.5 - 2×1.75 bordure - 2×5 padding). Porte obligatoirement un
+   `<span class="track-label">` — c'est lui le pavé visuel, pas le bouton. */
+.btn-action-majeure {
+  display: inline-flex;
+  align-items: center;
+  height: 45.5px;
+  padding: 4px; /* DESIGN.md §5.1 v7.1.0 — ex 5px, hors échelle §4 */
+  border-radius: 22.75px;
+  border: 1.75px solid rgba(245, 234, 224, 0.25);
+  background: transparent;
+  font-family: var(--font-body);
+  position: relative;
+  cursor: pointer;
+}
+.btn-action-majeure .track-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 24px;
+  border-radius: 18px;
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.25rem; /* §3.5 */
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #F5EAE0;
+  background: transparent;
+  /* 400 -> 180ms (au-delà de 300ms le survol paraît en retard),
+     plus le retour à l'appui ci-dessous. */
+  transition: background var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+/* fond du pavé au survol = ivoire 0.15, valeur exacte du toggle pill actif.
+   0 couleur d'accent contextuel — décision actée §5.1 (élimine le cas non géré
+   des pages sans famille olfactive), donc identique sur toute l'app. */
+.btn-action-majeure:hover .track-label {
+  background: rgba(245, 234, 224, 0.15);
+}
+.btn-action-majeure:active .track-label {
+  transform: scale(0.97);
+}
+
+/* === 2. CARD (DESIGN.md 5.2) === */
+
+.c-card {
+  background: var(--gradient-card-mauve);
+  color: #F5EAE0;
+  border: 1px solid rgba(245, 234, 224, 0.1);
+  border-radius: 6px; /* 4-8px */
+  padding: 24px; /* inset-large, DESIGN.md §4 */
+  /* v7.1.0 — l'ombre est portée par une variable pour pouvoir se combiner avec le trait
+     d'accent (box-shadow inset) sans que le survol l'efface. */
+  --ombre-carte: 0 14px 36px rgba(0, 0, 0, 0.38);
+  box-shadow: var(--trait-accent, 0 0 0 0 transparent), var(--ombre-carte);
+}
+/* v7.1.0 (DESIGN.md §5.2) — trait d'accent SANS emprise : `box-shadow: inset` au lieu de
+   `border-left: 3px`, qui décalait le texte de 2px par rapport aux cartes sans accent. */
+.c-card--accent {
+  --trait-accent: inset 3px 0 0 var(--c-card-accent, #6B5B7B);
+}
+/* Cartes cliquables : léger soulèvement au
+   survol et enfoncement à l'appui. Limité aux `.c-card.cursor-pointer` (grilles Matières,
+   Formules, Accords et sélection de méthode École) : les panneaux statiques ne bougent pas.
+   L'animation d'entrée en cascade (opacity seule) ne touche pas `transform` : pas de conflit. */
+.c-card.cursor-pointer {
+  transition: transform var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.c-card.cursor-pointer:hover {
+  transform: translateY(-2px);
+  --ombre-carte: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.c-card.cursor-pointer:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: var(--dur-press);
+}
+
+/* Nom en tête de card liste (matière, formule/
+   accord) : le <h4> par défaut (18px, style.css) ne domine pas assez les
+   métadonnées secondaires de la card (famille/tags, catégorie, badges). Classe
+   dédiée plutôt qu'un changement du <h4> global (36 usages ailleurs dans
+   l'app, hors périmètre) — même famille/poids que h4 (EB Garamond, gras,
+   DESIGN.md 3.3), taille seule augmentée. */
+.c-card-nom {
+  font-size: 1.375rem; /* 22px @ 16px base — était 18px (h4 par défaut) */
+  margin-bottom: 0.5rem; /* H2 → contenu : 8px, DESIGN.md §4 v7.1.0 */
+  line-height: 1.75rem; /* §3.5 */
+  /* Graisse explicite : cette classe ne
+     déclarait que font-size, la graisse 600 dépendait silencieusement de la
+     parade `body h4` (style.css). Testé : retirer `body h4` seule fait tomber
+     .c-card-nom à 400 sans aucun signal visuel évident. 0 changement de rendu
+     ici (déjà 600 aujourd'hui via héritage) — lève juste la dépendance cachée. */
+  font-weight: 600;
+}
+
+/* Nom d'élément individuel HORS carte de liste :
+   fiche matière, fiche formule, titre d'exercice École (DESIGN.md 8.4), nom de
+   méthode École (DESIGN.md 8.1). Même niveau que .c-card-nom au sens de
+   DESIGN.md 3.3 v6.2.2 : H2_bold = 22px/600. Ces 4 titres portaient jusqu'ici
+   le couple d'utilitaires Tailwind `h3 font-bold` = 20px/700, hors charte
+   sur les DEUX axes (taille sous-dimensionnée d'un niveau, graisse 700 absente
+   de la charte depuis 3.2bis). Classe dédiée plutôt que réemploi de
+   .c-card-nom : ces titres ne sont pas des noms de carte de liste, et la
+   graisse est déclarée explicitement ici (les hôtes sont des <h3>, dont la
+   valeur d'élément est 600 — on ne dépend pas de cet héritage). */
+.c-titre-element {
+  font-size: 1.375rem; /* 22px — H2, DESIGN.md 3.3 */
+  margin-bottom: 0.5rem; /* H2 → contenu : 8px, DESIGN.md §4 v7.1.0 */
+  line-height: 1.75rem; /* §3.5 */
+  font-weight: 600;    /* variante _bold, DESIGN.md 3.2bis */
+}
+/* Le champ d'édition en place (fiche matière) doit rester à la taille du titre
+   qu'il remplace, sinon le titre rétrécit au clic sur "Éditer". `.c-input` est
+   déclaré plus bas dans ce même fichier, donc à spécificité égale il gagnerait
+   avec ses 13px de texte de saisie — d'où le sélecteur composé. */
+.c-input.c-titre-element {
+  font-size: 1.375rem;
+  line-height: 1.75rem; /* §3.5 */
+  font-weight: 600;
+}
+
+/* Bloc mauve secondaire (répartition/notes/échantillons/arborescence, DESIGN.md 5.2) */
+.c-block-mauve {
+  border: 1px solid rgba(245, 234, 224, 0.18);
+  border-radius: 6px;
+  color: #F5EAE0;
+  padding: 24px; /* inset-large, DESIGN.md §4 (v7.1.0, ex 16px : texte décalé de 8px sous une carte) */
+}
+
+/* === 3. BADGE === */
+
+/* Tags famille (DESIGN.md 5.3) */
+.c-fam-chip {
+  display: inline-block;
+  padding: 6px 12px; /* DESIGN.md §5.3 v7.1.0 — ex 13px, hors échelle */
+  border-radius: 12px;
+  font-family: var(--font-body);
+  /* 11px -> 12px : t2_bold, DESIGN.md 3.4 nomme
+     « chips_famille/tag (`.fam-chip`,`.tag-chip`, migrés, 5.3) » comme porteur
+     explicite de t2_bold. Le 11px était hors des 3 niveaux t1/t2/t3. Graisse 600
+     déjà conforme : seule la taille bougeait. Arrondi 12px inchangé (5.11). */
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.25rem; /* §3.5 */
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  color: #F5EAE0;
+  background: var(--c-fam-color, #696969);
+  border: 1px solid transparent;
+  opacity: 0.35;
+  cursor: pointer;
+  transition: opacity var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.c-fam-chip.is-selected {
+  opacity: 1;
+}
+.c-fam-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 1px solid rgba(245, 234, 224, 0.18);
+  border-radius: 6px;
+  padding: 12px; /* inset-etroit, DESIGN.md §4 (v7.1.0, ex 10px) : 12 + 12 de pilule = 24 */
+}
+
+/* Pas de couleur de famille associée (tags libres,
+   Schéma des données), donc contour neutre plutôt que le fond coloré de
+   .c-fam-chip ; même mécanique opacité/sélection et même geometrie de pilule,
+   pour rester visuellement cohérent avec les chips famille. */
+.c-tag-chip {
+  display: inline-block;
+  padding: 6px 12px; /* DESIGN.md §5.3 v7.1.0 — ex 13px, hors échelle */
+  border-radius: 12px;
+  font-family: var(--font-body);
+  /* 11px -> 12px, t2_bold. DESIGN.md 3.4 nomme
+     `.tag-chip` AU MÊME TITRE que `.fam-chip` comme porteur de t2_bold : les deux
+     chips partagent le niveau de texte, seule leur MÉCANIQUE de sélection diffère
+     (5.3/5.10.1 — opacité sur fond coloré vs fond+bordure sur contour neutre). */
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.25rem; /* §3.5 */
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  color: rgba(245, 234, 224, 0.65);
+  background: transparent;
+  border: 1px solid rgba(245, 234, 224, 0.25);
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.c-tag-chip.is-selected {
+  background: rgba(245, 234, 224, 0.18);
+  color: #F5EAE0;
+  border-color: rgba(245, 234, 224, 0.6);
+}
+/* Retour à l'appui commun aux deux chips. */
+.c-fam-chip:active,
+.c-tag-chip:active {
+  transform: scale(0.96);
+}
+
+/* Flags qualitatifs (DESIGN.md 5.8) */
+.c-flag {
+  display: inline-block;
+  /* Libellés lisibles (« Trop faible » ≈ 77px en capitales) au lieu
+     des valeurs brutes : largeur au contenu, 64px minimum, sans retour à la ligne.
+     Tient dans la colonne fixe de 90px de la fiche (77 + 2×6 = 89px). */
+  min-width: 64px;
+  white-space: nowrap;
+  padding: 4px 6px;
+  /* 3px -> 4px : migration actée en Étape 0bis (DESIGN.md 5.1bis,
+     "fusion 3px(flag qualitatif)+4px(badges Tailwind), même rôle fonctionnel,
+     1 seule valeur retenue" ; répété en 5.8). Le 3px était hors des 4 valeurs
+     canoniques et n'avait que ce porteur visible. */
+  border-radius: 4px;
+  text-align: center;
+  font-family: var(--font-body);
+  /* 9px/700 -> t3_bold 10px/600. DESIGN.md 5.8 donne le
+     CSS littéral de la fiche (`font-size: 10px; font-weight: 600`) et dit « typo =
+     t3_bold (10px/600, 3.4) SUR LES 4 FLAGS » : le 9px était sous la borne t3=10px,
+     la graisse 700 est absente de la charte (3.2bis). L'arrondi 4px reste inchangé
+     (acté par 5.11, clos). */
+  font-size: 0.625rem; /* 10px */
+  line-height: 1.0625rem; /* §3.5 */
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.c-flag--ok { background: #4CAF50; color: #0D2B0F; }
+.c-flag--fort { background: #E53935; color: #3D0A08; }
+.c-flag--faible { background: #FFD54F; color: #3D2F00; }
+/* `font-weight: 400` retiré : DESIGN.md 5.8 précise que
+   « le flag vide PERD sa graisse 400 propre (ex 9px/400), absorbée par t3_bold ». Les
+   4 flags partagent désormais la graisse 600 de `.c-flag`. Fond/couleur inchangés. */
+/* Le flag vide (« — ») avait l'allure d'un bouton (pastille pleine)
+   sans en être un : rendu en simple texte atténué, sans fond. */
+.c-flag--empty { background: transparent; color: rgba(245, 234, 224, 0.45); } /* Inversé mauve→ivoire, la carte hôte n'est plus ivoire */
+
+/* `.c-badge-status` SUPPRIMÉ : seul porteur, la fiche formule
+   n'affiche plus d'étiquette de statut. */
+
+/* Statut de conclusion d'un exercice, affiché
+   sur la carte/fiche Studio une fois converti (Formula.conclusion_ecole,
+   Schéma des données). Mêmes couleurs sémantiques que .c-flag (vert/jaune/
+   rouge, DESIGN.md 5.8) mais largeur libre : "À retravailler" dépasserait les
+   64px fixes de .c-flag. */
+.c-badge-conclusion {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  /* 9px/700 -> t3_bold 10px/600, même migration que
+     `.c-flag` ci-dessus : ce badge partage le rôle « badge/état/étiquette courte »
+     de t3 (DESIGN.md 3.4) et ses couleurs sémantiques avec les flags (cf. le
+     commentaire de fusion juste au-dessus). L'arrondi 4px reste inchangé (5.11). */
+  font-size: 0.625rem; /* 10px */
+  line-height: 1.0625rem; /* §3.5 */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.c-badge-conclusion--valide { background: #4CAF50; color: #0D2B0F; }
+.c-badge-conclusion--a_retravailler { background: #FFD54F; color: #3D2F00; }
+.c-badge-conclusion--abandonne { background: #E53935; color: #3D0A08; }
+
+/* === 3bis. LISTE — APPARITION EN CASCADE ===
+   Fade opacity pur sur calque de taille fixe — jamais de scale/slide (règle
+   stricte DESIGN.md 9). Durée = var(--dur-entree) (ex `--transition-slow`), la vitesse "Slow"
+   (350ms ease-out, DESIGN.md 9) déjà définie dans design-tokens.css — aucune
+   valeur inventée ici. Le décalage entre éléments (animation-delay) est
+   calculé par item via :style inline (index de boucle), car CSS seul ne
+   permet pas de dériver un délai d'un index x-for. */
+/* L'animation n'est portée que sous `.is-arrivee`, posée
+   par index.html pendant 1 s au montage de la liste (arrivée sur l'écran). Les éléments ajoutés
+   ensuite (filtre, tri, recherche) apparaissent sans fondu. */
+.is-arrivee .c-stagger-item {
+  animation: c-stagger-fade-in var(--dur-entree) ease-out both;
+}
+@keyframes c-stagger-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === 4. INPUT / FORMFIELD (proposition validée — généralisation DESIGN.md 8.9) === */
+
+.c-input {
+  display: block;
+  width: 100%;
+  /* Fond plat `#1F1329`
+     (--color-bg-primary), conforme DESIGN.md§8.9. Une bascule générale vers
+     `--gradient-card-mauve` a été tentée puis ANNULÉE (décision de l'auteur) : le dégradé
+     reste réservé aux cartes (§5.2). Les <select> font exception depuis ce même
+     arbitrage — fond transparent, cf. règle `select` dans style.css. */
+  background: #1F1329;
+  border: 1px solid rgba(245, 234, 224, 0.15);
+  border-radius: 6px;
+  color: #F5EAE0;
+  font-family: var(--font-body);
+  /* 13px -> t2 (12px, DESIGN.md 3.4). Même migration que
+     la règle `input, textarea, select` de style.css : le texte de saisie n'était
+     rattaché à aucun niveau t, son 13px venait de l'héritage `body`. Arbitrage de l'auteur
+, documenté en 3.4. Le sélecteur composé `.c-input.c-titre-element`
+ Reste prioritaire et garde ses 22px. */
+  font-size: 0.875rem; /* 14px — t1, saisie (DESIGN.md §3.4 v7.1.0, ex t2 12px) */
+  line-height: 1.5rem; /* §3.5 */
+  padding: 10px 12px 10px 16px; /* padding-left: 16px = border-radius 6px + marge, texte après la courbe */
+}
+.c-input::placeholder {
+  color: rgba(245, 234, 224, 0.35);
+}
+/* Anneau `box-shadow` au lieu d'une bordure 2px compensée par
+   le padding (animés sur 250ms) : même épaisseur visible, sans tressautement du texte, et
+   sans transition — le focus doit être immédiat. */
+.c-input:focus {
+  outline: none;
+  border-color: #F5EAE0;
+  box-shadow: 0 0 0 1px #F5EAE0;
+}
+
+/* Variante t1 : forcer 14px quand classe t1 présente (surpasse 12px de base) */
+.c-input.t1 {
+  font-size: 0.875rem; /* 14px — t1 (DESIGN.md 3.4) — spécificité (0,2,0) > (0,1,0) */
+  line-height: 1.5rem; /* §3.5 */
+}
+
+/* "Recherche par nom", "Filtre par..." :
+   fond transparent, juste un liseré discret. Les champs de saisie standard
+   (création/édition) gardent .c-input tel quel, non modifié ci-dessus. */
+.c-input--search {
+  background: transparent;
+}
+.c-input--search:focus {
+  background: transparent;
+}
+
+/* Recherche remontée sur la ligne tri/Intensité
+   (index.html), grandie proportionnellement à la hauteur du SEUL encadré Intensité
+   (`.c-fam-chip-group`, 56px — hors label "Intensité odorante" au-dessus, pas le
+   bloc label+encadré entier). Valeur figée à 56px (pas 100%/items-stretch) car
+   c'est la hauteur de l'encadré voisin qui sert de référence, pas celle de la
+   ligne entière. 3 classes = spécificité volontairement au-dessus de .c-input
+   seul, pour gagner face à Tailwind CDN quel que soit l'ordre d'injection réel
+   (cf. bug .scentree-link, 5.15). */
+/* Recherche Matières + Formules : même
+   arrondi que les boutons/pills présents sur leur ligne (tri `rounded-full`,
+   Origine/Statut/Studio-École/Intensité `rounded-full`). 3 classes = parade cascade
+   Tailwind CDN (même geste que `.c-input--line` ci-dessous). Texte t1 standard
+   (14px/400, DESIGN.md§3.4/§3.2bis). */
+.c-input.c-input--search.c-input--pill {
+  border-radius: 9999px;
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5rem; /* §3.5 */
+  font-weight: 400;
+}
+
+/* Hauteur de LIGNE DE FILTRES, commune aux 2 pages (Matières + Formules) : 40px =
+   hauteur du bouton de tri FLECHE+NOM voisin (38px + 2×1px de bordure), qui sert de
+   référence d'uniformité sur toute la ligne. Remplace les 2 modificateurs distincts
+   `--grown`(56px, Matières) et `--formule`(40px, Formules) : les 2 pages partagent
+   désormais la même ligne, donc la même hauteur.
+   padding-gauche 20px = rayon du pill (40px/2) : le texte démarre exactement où la
+   courbe se termine et où la ligne droite commence, pas sous la courbe. */
+.c-input.c-input--search.c-input--line {
+  height: 40px;
+  padding: 0 16px 0 20px;
+}
+
+/* ANNULÉ : la bordure ivoire 100% opaque
+   des encadrés de la ligne de filtres haute est retirée, retour à la bordure d'origine
+   `border-ivoire/15` (Tailwind, inchangée dans le markup — cette règle ne la
+   surchargeait plus que par erreur). La demande "100%" se reporte cette fois sur le
+   TEXTE, pas la bordure ni le fond — cf. `.c-ligne-filtre-tri-texte` ci-dessous. */
+
+/* Texte du bouton de tri (icône + libellé "Nom"/"Statut"/etc.) passé en ivoire 100%
+   opaque — était `text-ivoire/70`(icône)/`text-ivoire/80`(libellé). Portée volontai-
+   rement limitée au tri : les chips Origine/Statut/Studio-École/Intensité gardent
+   leur opacité de texte différenciée actif/inactif (`text-ivoire`/`text-ivoire/50`),
+   c'est un signal d'état fonctionnel, pas une décoration à uniformiser. */
+.c-ligne-filtre-tri-texte {
+  color: #F5EAE0;
+}
+
+/* === 5. MODAL (proposition validée — flou conservé, cohérent avec l'existant) === */
+
+.c-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding-left: var(--marge-ecran);
+  padding-right: var(--marge-ecran);
+}
+.c-modal-card {
+  background: var(--gradient-card-mauve);
+  color: #F5EAE0;
+  border: 1px solid rgba(245, 234, 224, 0.1);
+  border-radius: 6px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 32px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+/* Paliers Étroit et Minimal (DESIGN.md §4.3, §4.8) : retrait intérieur de modale 24 px. */
+@media (max-width: 839.98px) { .c-modal-card { padding: 24px; } }
+.c-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: rgba(245, 234, 224, 0.5);
+  font-size: 1.375rem; /* 22px */
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-ui) ease;
+}
+.c-modal-close:hover {
+  color: #F5EAE0;
+}
+
+/* === 6. TABS (généralisation DESIGN.md 7 — nav romaine + sous-nav souligné) === */
+
+.c-tabs {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.c-tabs__item {
+  color: rgba(245, 234, 224, 0.5);
+  font-family: var(--font-body);
+  font-size: 0.6875rem; /* 11px */
+  line-height: 1.125rem; /* §3.5 */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: color 250ms ease-out;
+}
+.c-tabs__item:hover {
+  color: #F5EAE0; /* Hover nav 100% ivoire, absent auparavant */
+}
+.c-tabs__item.is-active {
+  color: #F5EAE0;
+  border-bottom: 0.75px solid #F5EAE0;
+  padding-bottom: 3px;
+}
+.c-tabs__item.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* === 8. CHECKBOX (1.3.11) — composant personnalisé (pas défaut Tailwind/navigateur),
+   palette mauve/ivoire, 20px (≥18-20px accessibilité), état coché/décoché
+   sans ambiguïté (case pleine ivoire + coche mauve vs case vide contour ivoire). */
+.c-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0;
+  border: 1.5px solid rgba(245, 234, 224, 0.4);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  backdrop-filter: none;
+  transition: border-color var(--dur-ui) ease, background-color var(--dur-press) ease, transform var(--dur-press) var(--ease-out);
+}
+.c-checkbox:hover {
+  border-color: rgba(245, 234, 224, 0.75);
+}
+.c-checkbox:checked {
+  background: #F5EAE0;
+  border-color: #F5EAE0;
+}
+/* L'agrandissement permanent de la case cochée (scale 1.05)
+   est remplacé par un enfoncement le temps de l'appui. */
+.c-checkbox:active {
+  transform: scale(0.92);
+}
+.c-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #1F1329;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.c-checkbox:focus-visible {
+  outline: 2px solid var(--color-focus, #FFD54F);
+  outline-offset: 2px;
+}
+
+/* === 7bis. CLICKABLE ROW (1.3.8) — lignes cliquables qui ne sont ni un bouton
+   "sceau" ni un bouton "souligné" (ex: exercices en cours, arborescence de
+   versions) : sans affordance dédiée elles sont visuellement indiscernables
+   d'un texte passif. Feedback discret au survol, cohérent avec .card:hover,
+   sans emprunter le vocabulaire des boutons (pas de bordure/soulignement). */
+.c-clickable-row {
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease;
+}
+.c-clickable-row:hover {
+  background: rgba(245, 234, 224, 0.06);
+}
+
+/* === 7. TOAST (proposition validée) === */
+
+/* Conteneur désormais utilisé par les toasts bas-droit
+   d'index.html (autosave, import, fork, conversion). `column-reverse` : le premier déclaré
+   (autosave) reste en bas. Le conteneur laisse passer les clics, pas ses toasts. */
+.c-toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 12px;
+  z-index: 70;
+  pointer-events: none;
+}
+.c-toast-container > * {
+  pointer-events: auto;
+}
+/* Transitions des toasts (classes x-transition) : entrée 220 ms, sortie 150 ms, même chemin. */
+.c-toast-entree {
+  transition: opacity var(--dur-overlay) var(--ease-out), transform var(--dur-overlay) var(--ease-out);
+}
+.c-toast-sortie {
+  transition: opacity var(--dur-exit) ease-out, transform var(--dur-exit) ease-out;
+}
+.c-toast-visible {
+  opacity: 1;
+  transform: none;
+}
+.c-toast-cache {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.c-toast-cache-haut {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* En-tête fixe : transparent en haut de page,
+   matière translucide en fondu dès le défilement. Calque ::before pour que seule son opacité
+   s'anime (le flou ne se transitionne pas proprement) ; ombre douce ::after au lieu d'une
+   ligne de 1px. Le <header> (fixed + z-40) forme un contexte d'empilement : z-index -1 reste
+   derrière son contenu. */
+/* DESIGN.md §4 v7.1.0 — hauteur fixe (64px, bordure comprise), rangée alignée sur la ligne de
+   base et ancrée en haut (padding-top fixe) : la nav ne bouge plus entre écrans et fiches. */
+.c-entete {
+  height: 64px;
+  padding-top: 16px;
+}
+.c-entete::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(31, 19, 41, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  opacity: 0;
+  transition: opacity var(--dur-ui) ease;
+}
+.c-entete::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(23, 13, 32, 0.45), transparent);
+  opacity: 0;
+  transition: opacity var(--dur-ui) ease;
+}
+.c-entete.is-defile::before,
+.c-entete.is-defile::after {
+  opacity: 1;
+}
+
+/* Barres de répartition/progression : la transition de
+   largeur est portée par cette classe dédiée, et non plus par l'utilitaire générique `.h-full`
+   (style.css), qui l'imposait aussi à des éléments qui ne sont pas des barres. `width` gardé
+   plutôt que `scaleX` : la barre d'import est faite de deux segments côte à côte, et une barre
+   arrondie serait déformée par un scaleX. */
+.c-barre-remplissage {
+  transition: width var(--dur-entree) var(--ease-out);
+}
+.c-toast {
+  background: #140B1C;
+  color: #F5EAE0;
+  border: 1px solid rgba(245, 234, 224, 0.15);
+  border-left: 3px solid var(--c-toast-accent, #F5EAE0);
+  /* border-radius retiré — PHASE 5 BLOC 3 : `.c-toast`/`.c-toast-container` ne
+     sont référencés NI dans index.html NI dans js/ (re-vérifié). Les 3 toasts
+     réels de l'app (autosave, import, conversion École) sont rendus avec des
+     utilitaires Tailwind, pas avec ces classes. */
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.25rem; /* §3.5 */
+  min-width: 220px;
+  max-width: 360px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.c-toast--success { --c-toast-accent: #4CAF50; }
+.c-toast--error { --c-toast-accent: #E53935; }
+.c-toast--info { --c-toast-accent: #F5EAE0; }
+
+
+/* Indicateur de sauvegarde permanent de l'en-tête
+   (index.html, `sauvegarde.etat` dans app.js). Couleurs reprises des signaux
+   existants : vert succès #4CAF50, ambre #FFD54F des bandeaux d'alerte ; rouge
+   éclairci #EF9A9A plutôt que --color-error (#BA2328), illisible sur fond mauve. */
+.save-indicator {
+  display: flex;
+  /* Accroché à la LIGNE DE BASE du titre « L'Orgue » (self-baseline
+     côté titre), pas centré sur le groupe : sur les fiches détail, le bouton « ← Retour »
+     agrandit ce groupe (29px au lieu de 24) et un centrage le faisait varier d'un écran à
+     l'autre. Le point est ensuite remonté au milieu des minuscules du titre (cf. __dot). */
+  align-self: baseline;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1;
+  font-family: var(--font-body);
+  color: rgba(245, 234, 224, 0.6);
+  white-space: nowrap;
+}
+.save-indicator__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  /* Sans texte, le point repose sur la ligne de base par son bord bas. On place son centre
+     au milieu de la hauteur d'x du titre (EB Garamond 1.5rem : x ≈ 0.42em, soit 0.3125rem
+     au-dessus de la ligne de base) : bord bas = 0.3125rem − 3.5px. En rem, il suit le zoom. */
+  transform: translateY(calc(3.5px - 0.3125rem));
+}
+.save-indicator--enregistre .save-indicator__dot { background: #4CAF50; }
+.save-indicator--en_attente,
+.save-indicator--en_cours { color: rgba(245, 234, 224, 0.75); }
+/* Trois couleurs nettes pour un point affiché seul : vert = écrit,
+   orange = en attente / en cours / fichier retenu, rouge = échec / suspendu / conflit. */
+.save-indicator--en_attente .save-indicator__dot,
+.save-indicator--en_cours .save-indicator__dot { background: #FFA726; }
+.save-indicator--echec,
+.save-indicator--suspendu,
+.save-indicator--conflit { color: #EF9A9A; }
+.save-indicator--echec .save-indicator__dot,
+.save-indicator--suspendu .save-indicator__dot,
+.save-indicator--conflit .save-indicator__dot { background: #EF5350; }
+/* Fichier ouvert à la main, écriture retenue : orange, comme « en attente ». */
+.save-indicator--fichier { color: rgba(245, 234, 224, 0.75); }
+.save-indicator--fichier .save-indicator__dot { background: #FFA726; }
+.save-indicator__action {
+  color: #F5EAE0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.save-indicator__action:hover { color: #FFFFFF; }
+
+/* Le détail de l'état n'était lisible que dans
+   l'infobulle native (environ 1 s de survol). Le libellé devient un bouton qui ouvre ce
+   détail sous l'indicateur ; il s'ouvre depuis son déclencheur (origine en haut à gauche). */
+.save-indicator {
+  position: relative;
+}
+.save-indicator__libelle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.save-indicator__libelle:hover {
+  color: #F5EAE0;
+}
+/* Libellé masqué par défaut (le point suffit) : visible 8 s après
+   chaque changement d'état, à l'arrivée au clavier (Tab) et détail ouvert — tous trois via
+   `is-libelle-visible` (index.html) —, au survol, et en permanence dans les états critiques.
+   Pas de `:focus-visible` en CSS : après un clic sur le point, la moindre touche (Échap pour
+   fermer le détail) rend le bouton `:focus-visible` dans Firefox, et le libellé restait
+   affiché indéfiniment. L'état clavier n'est donc lu qu'au moment où le focus arrive. Fondu seul ; la place reste réservée, si bien
+   que survoler la zone à droite du point suffit à le faire réapparaître. */
+.save-indicator__texte {
+  opacity: 0;
+  transition: opacity var(--dur-exit) ease-out;
+}
+.save-indicator.is-libelle-visible .save-indicator__texte,
+.save-indicator:hover .save-indicator__texte,
+.save-indicator--echec .save-indicator__texte,
+.save-indicator--suspendu .save-indicator__texte,
+.save-indicator--conflit .save-indicator__texte {
+  opacity: 1;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+.save-indicator__detail {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 50;
+  width: max-content;
+  max-width: 22rem;
+  white-space: normal;
+  line-height: 1.5;
+  padding: 10px 14px;
+  background: #1F1329;
+  color: rgba(245, 234, 224, 0.9);
+  border: 1px solid rgba(245, 234, 224, 0.15);
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* États de validation des champs. Sélecteurs
+   `input.`/`select.` (0,1,1) et variante :focus (0,2,1) pour passer au-dessus de
+   `.c-input` et de `input:focus` (style.css) sans !important. Rouge éclairci
+   #EF9A9A et ambre #FFD54F : mêmes teintes que l'indicateur de sauvegarde. */
+input.champ-invalide, select.champ-invalide,
+input.champ-invalide:focus, select.champ-invalide:focus {
+  border-color: #EF9A9A;
+  box-shadow: 0 0 0 3px rgba(239, 154, 154, 0.18);
+}
+input.champ-a-completer, input.champ-a-completer:focus {
+  border-color: rgba(255, 213, 79, 0.7);
+}
+.message-erreur { color: #EF9A9A; }
+.message-avertissement { color: #FFD54F; }
+
+/* === 9. FICHE FORMULE / ACCORD — C2 + LIGNÉE ===
+   Décisions actées sur docs/rapports/MAQUETTE_FICHE_FORMULE_C2_LIGNEE_2026-11-04.html.
+   Lecture pure, tableau à géométrie fixe (table-layout: fixed, colonnes chiffrées de
+   largeur constante), ligne de tête sans fond, noms de matières en H4. */
+
+/* En-tête */
+.c-fiche-entete { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; row-gap: 8px; align-items: baseline; }
+.c-fiche-entete__titre { grid-column: 1; margin-bottom: 0; }
+.c-fiche-entete__actions { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; }
+.c-fiche-entete__groupe { display: inline-flex; gap: 24px; align-items: baseline; }
+.c-fiche-entete__sous-titre { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 32px; color: rgba(245, 234, 224, 0.6); }
+.c-fiche-entete__repartition { grid-column: 1 / -1; margin-top: 8px; }
+.c-fiche-version-choix { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Bulle de version + menu de la lignée (s'ouvre depuis la bulle) */
+.c-bulle-version {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px;
+  border: 1px solid rgba(245, 234, 224, 0.15); border-radius: 9999px; background: transparent;
+  color: rgba(245, 234, 224, 0.9); font: 400 0.875rem/1.5rem var(--font-body);
+  transition: border-color var(--dur-ui) ease;
+}
+.c-bulle-version:hover { border-color: rgba(245, 234, 224, 0.5); }
+.c-bulle-version__chevron { font-size: 0.625rem; line-height: 1.0625rem; color: rgba(245, 234, 224, 0.6); }
+.c-menu-versions {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 240px; padding: 8px 0;
+  background: var(--color-bg-primary); border: 1px solid rgba(245, 234, 224, 0.15); border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+.c-menu-versions__item {
+  display: flex; width: 100%; align-items: center; gap: 12px; padding: 8px 16px; background: transparent; border: 0;
+  text-align: left; color: rgba(245, 234, 224, 0.9); font: 400 0.875rem/1.5rem var(--font-body);
+  transition: background-color var(--dur-ui) ease;
+}
+.c-menu-versions__item:hover { background: rgba(245, 234, 224, 0.06); }
+.c-menu-versions__item.is-courant { background: rgba(245, 234, 224, 0.1); }
+.c-menu-versions__libelle { min-width: 40px; }
+.c-menu-versions__date { margin-left: auto; color: rgba(245, 234, 224, 0.6); font-size: 0.75rem; line-height: 1.25rem; }
+.c-point-actif { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); flex-shrink: 0; }
+
+/* Cercle de version active : 12 px, trait de 3 px vers l'intérieur, cible de 24 x 24 px */
+.c-cercle-actif {
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  display: inline-grid; place-items: center; transition: background-color var(--dur-ui) ease;
+}
+.c-cercle-actif:hover:not(:disabled) { background: rgba(245, 234, 224, 0.06); }
+.c-cercle-actif:disabled { cursor: default; }
+.c-cercle-actif__anneau {
+  box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%;
+  border: 3px solid var(--color-success); background: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+.c-cercle-actif[aria-pressed="true"] .c-cercle-actif__anneau { background: var(--color-success); }
+
+/* Message de version active : texte simple à droite du cercle, 8 s (cf. _annoncerVersionActive) */
+.c-message-version {
+  font-size: 0.75rem; line-height: 1.25rem; color: rgba(245, 234, 224, 0.8); white-space: nowrap;
+  animation: c-fiche-apparait var(--dur-ui) var(--ease-out) both;
+}
+.c-message-version.is-sortie { opacity: 0; transition: opacity var(--dur-exit) ease-out; }
+
+/* Répartition : une barre empilée + légende */
+.c-barre-empilee { display: flex; gap: 1px; height: 6px; border-radius: 9999px; overflow: hidden; background: rgba(245, 234, 224, 0.1); }
+.c-barre-empilee > span { display: block; height: 100%; }
+.c-barre-empilee > span.is-inconnue { background: repeating-linear-gradient(135deg, rgba(245, 234, 224, 0.28) 0 3px, rgba(245, 234, 224, 0.1) 3px 6px); }
+.c-legende-repartition { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: rgba(245, 234, 224, 0.8); }
+.c-legende-repartition__item { display: inline-flex; align-items: center; gap: 8px; }
+.c-point-famille { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--c-point, transparent); }
+.c-point-famille.is-vide { border: 1px solid rgba(245, 234, 224, 0.5); }
+/* Matière de la bibliothèque, pas en stock :
+   anneau couleur de la famille, centre vide. box-shadow inset : aucune emprise, la pastille
+   garde 8 × 8 (§10, pas de changement de forme) et la ligne garde ses 41 px. */
+.c-point-famille { transition: background-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease; }
+.c-point-famille.is-bibliotheque { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-point); }
+
+/* Barre du tableau */
+.c-fiche-outils { display: flex; align-items: center; justify-content: space-between; height: 40px; margin-bottom: 12px; }
+.c-fiche-outils h4 { margin-bottom: 0; }
+.c-fiche-info { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; margin-bottom: 8px; color: rgba(245, 234, 224, 0.8); border-top: 1px solid rgba(245, 234, 224, 0.1); border-bottom: 1px solid rgba(245, 234, 224, 0.1); }
+.c-fiche-info strong { font-weight: 600; }
+.c-fiche-info .btn-action-mineure { margin-left: auto; }
+
+/* Tableau de composition */
+.c-fiche-compo, .c-fiche-produire { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
+.c-fiche-col-chiffre { width: 104px; }
+.c-fiche-col-eval { width: 96px; }
+.c-fiche-col-version { width: 44px; }
+.c-fiche-compo th {
+  height: 40px; padding: 0 12px; text-align: right; vertical-align: middle; background: transparent;
+  border-bottom: 1px solid rgba(245, 234, 224, 0.18); color: #F5EAE0;
+  font: 600 0.625rem/1.0625rem var(--font-body); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+}
+.c-fiche-compo th.is-matiere { text-align: left; }
+.c-fiche-compo th.is-unite { text-transform: none; font-size: 0.75rem; line-height: 1.25rem; }
+.c-fiche-compo td {
+  height: 41px; padding: 0 12px; text-align: right; vertical-align: middle; color: #F5EAE0;
+  border-bottom: 1px solid rgba(245, 234, 224, 0.1);
+  font-size: 0.875rem; line-height: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.c-fiche-compo tbody tr { transition: background-color var(--dur-ui) ease; }
+.c-fiche-compo tbody tr:hover { background: rgba(245, 234, 224, 0.06); }
+.c-fiche-compo td.is-pct { color: rgba(245, 234, 224, 0.8); }
+.c-fiche-compo td.is-g { font-style: italic; }
+.c-fiche-compo td.is-manque { color: rgba(245, 234, 224, 0.25); }
+.c-fiche-compo td.is-matiere { text-align: left; position: relative; }
+.c-fiche-mat { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.c-fiche-mat .c-point-famille { align-self: center; }
+/* Nom de matière en H4 standard (DESIGN.md §3.3) */
+.c-fiche-mat__nom { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 1.125rem/1.5rem var(--font-display); color: #F5EAE0; }
+.c-fiche-mat__nom.is-libre { font-style: italic; color: rgba(245, 234, 224, 0.8); }
+/* B.5 — le nom passe de l'italique au romain quand la matière entre en stock (§5.10ter). */
+.c-fiche-mat__nom { transition: color var(--dur-ui) ease; }
+/* Note d'ingrédient : tronquée sur une ligne ; un clic la déplie sous le nom */
+.c-fiche-mat__note {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer;
+  font: italic 400 0.75rem/1.25rem var(--font-body); color: rgba(245, 234, 224, 0.6);
+  transition: color var(--dur-ui) ease;
+}
+.c-fiche-mat__note:hover { color: rgba(245, 234, 224, 0.9); }
+/* Substitution : nom d'origine + lien vers la
+   fiche qui le remplace, sur la même ligne ; « laissé tel quel » : mention discrète. */
+.c-fiche-mat__equiv { flex: 0 0 auto; font-size: .75rem; line-height: 1.25rem; color: rgba(245, 234, 224, .6); white-space: nowrap; }
+.c-fiche-mat__equiv a { color: rgba(245, 234, 224, .85); text-decoration: underline; text-decoration-color: rgba(245, 234, 224, .3); text-underline-offset: 3px; cursor: pointer; transition: color var(--dur-ui) ease, text-decoration-color var(--dur-ui) ease; }
+.c-fiche-mat__equiv a:hover { color: #F5EAE0; text-decoration-color: currentColor; }
+.c-fiche-mat__laisse { flex: 0 0 auto; font-size: .75rem; line-height: 1.25rem; color: rgba(245, 234, 224, .45); }
+.c-fiche-compo tr.is-note-ouverte td { height: auto; padding-top: 8px; padding-bottom: 8px; vertical-align: top; }
+.c-fiche-compo tr.is-note-ouverte td.is-matiere { white-space: normal; }
+.c-fiche-compo tr.is-note-ouverte .c-fiche-mat { flex-wrap: wrap; }
+.c-fiche-compo tr.is-note-ouverte .c-fiche-mat__note { flex-basis: 100%; padding-left: 20px; white-space: normal; overflow: visible; animation: c-fiche-apparait var(--dur-ui) var(--ease-out) both; }
+/* « Rattacher » au survol, hors du flux (ne change jamais la hauteur de ligne) */
+.c-fiche-survol {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%); padding-left: 24px;
+  background: linear-gradient(to right, transparent, var(--color-bg-primary) 24px);
+  opacity: 0; transition: opacity var(--dur-ui) ease;
+}
+.c-fiche-compo tr:hover .c-fiche-survol, .c-fiche-survol:focus-within { opacity: 1; }
+/* Total : même police et même couleur que les lignes */
+.c-fiche-compo tfoot td { border-top: 1px solid rgba(245, 234, 224, 0.18); border-bottom: 0; }
+.c-fiche-compo tfoot td.is-total { text-align: left; font: 400 1.125rem/1.5rem var(--font-display); }
+/* Groupe « Absentes de … » (comparaison) */
+.c-fiche-compo tr.c-fiche-groupe td { height: 32px; text-align: left; font: 600 0.625rem/1.0625rem var(--font-body); letter-spacing: 1px; text-transform: uppercase; color: rgba(245, 234, 224, 0.6); border-bottom-color: rgba(245, 234, 224, 0.18); }
+.c-fiche-compo tr.is-absente .c-fiche-mat__nom { color: rgba(245, 234, 224, 0.8); }
+
+/* Colonnes de versions (comparaison) */
+.c-fiche-compo .c-fiche-version { padding: 0 8px; text-align: left; }
+.c-fiche-compo th.c-fiche-version { padding: 0; text-align: center; }
+.c-fiche-compo .c-fiche-version.is-debut { border-left: 1px solid rgba(245, 234, 224, 0.1); }
+.c-fiche-compo td.c-fiche-version.is-courant { background: rgba(245, 234, 224, 0.06); }
+.c-fiche-compo th.c-fiche-version button {
+  width: 100%; height: 40px; padding: 0; border: 0; background: transparent; color: rgba(245, 234, 224, 0.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  font: inherit; letter-spacing: 0.5px; transition: color var(--dur-ui) ease;
+}
+.c-fiche-compo th.c-fiche-version button:hover, .c-fiche-compo th.c-fiche-version.is-courant button { color: #F5EAE0; }
+.c-fiche-compo th.c-fiche-version.is-courant button { box-shadow: inset 0 -1.5px 0 #F5EAE0; }
+.c-fiche-version__point { width: 6px; height: 6px; border-radius: 50%; }
+.c-fiche-version__point.is-actif { background: var(--color-success); }
+.c-micro-barre { display: block; height: 6px; border-radius: 9999px; background: rgba(245, 234, 224, 0.5); transform-origin: left center; }
+.c-fiche-compo td.c-fiche-version.is-courant .c-micro-barre { background: #F5EAE0; }
+
+/* Chorégraphie de comparaison (DESIGN.md §9) : le bloc chiffré glisse (JS, --ease-in-out,
+   --dur-glisse) ; les colonnes arrivent à partir de 120 ms, 40 ms d'écart, fondu + 8 px ;
+   les matières absentes à 200 ms. Sortie : fondu 160 ms, plus court que l'entrée. */
+.c-fiche-compo.is-entree .c-fiche-version { animation: c-fiche-entre-colonne var(--dur-entree-colonne) var(--ease-out) both; animation-delay: calc(120ms + var(--k, 0) * 40ms); }
+.c-fiche-compo.is-entree .c-micro-barre { animation: c-fiche-pousse var(--dur-entree-colonne) var(--ease-out) both; animation-delay: calc(160ms + var(--k, 0) * 40ms); }
+.c-fiche-compo.is-entree tr.c-fiche-groupe, .c-fiche-compo.is-entree tr.is-absente { animation: c-fiche-apparait var(--dur-entree-colonne) var(--ease-out) both; animation-delay: 200ms; }
+.c-fiche-compo.is-sortie .c-fiche-version, .c-fiche-compo.is-sortie tr.c-fiche-groupe, .c-fiche-compo.is-sortie tr.is-absente { opacity: 0; transition: opacity 160ms ease-out; }
+@keyframes c-fiche-apparait { from { opacity: 0; } to { opacity: 1; } }
+@keyframes c-fiche-entre-colonne { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@keyframes c-fiche-pousse { from { opacity: 0; transform: scaleX(0.4); } to { opacity: 1; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .c-fiche-compo.is-entree .c-fiche-version, .c-fiche-compo.is-entree .c-micro-barre { animation-name: c-fiche-apparait; }
+}
+
+/* Produire : hors du tableau, champ aligné sous la colonne g */
+.c-fiche-produire { margin-top: 12px; }
+.c-fiche-produire td { height: 40px; padding: 0 12px; text-align: right; vertical-align: middle; border: 0; }
+.c-fiche-produire td.is-libelle { padding-right: 4px; white-space: nowrap; font-size: 0.875rem; line-height: 1.5rem; color: #F5EAE0; }
+.c-fiche-produire td.is-saisie { padding: 0 8px 0 4px; white-space: nowrap; }
+.c-fiche-produire__champ { display: inline-flex; align-items: baseline; gap: 4px; font-size: 0.875rem; line-height: 1.5rem; }
+.c-input.c-input--produire { width: 76px; padding: 4px 8px; text-align: right; background: var(--color-bg-void); -moz-appearance: textfield; }
+.c-input.c-input--produire::-webkit-outer-spin-button, .c-input.c-input--produire::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Action destructrice dans la famille standard (DESIGN.md §5.1) : texte d'erreur clair */
+.btn-action-standard.btn-action-standard--danger { color: var(--color-error-clair); border-bottom-color: rgba(240, 138, 138, 0.45); }
+.btn-action-standard.btn-action-standard--danger:hover { border-bottom-color: var(--color-error-clair); }
+
+/* Écran Fusions :
+   aperçu champ par champ. Gardé = ivoire, complété ou réuni = vert, perdu = jaune barré. */
+.c-apercu { width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.5rem; }
+.c-apercu th { text-align: left; font: 600 .625rem/1.0625rem var(--font-body); letter-spacing: 1px; text-transform: uppercase; color: rgba(245,234,224,.6); padding: 0 12px 8px 0; }
+.c-apercu td { padding: 8px 12px 8px 0; border-top: 1px solid rgba(245,234,224,.1); vertical-align: top; overflow-wrap: anywhere; }
+.c-apercu td:first-child { color: rgba(245,234,224,.6); white-space: nowrap; }
+.c-apercu .is-perdu { color: #FFE082; }
+.c-apercu .is-complete { color: #A5D6A7; }
+.c-apercu .is-barre { text-decoration: line-through; color: rgba(245,234,224,.45); }
+/* Écran Fusions : niveau de certitude d'une proposition (maquette, vue 4). */
+.c-certitude { font: 600 .625rem/1.0625rem var(--font-body); letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 9999px; white-space: nowrap; }
+.c-certitude--forte { background: rgba(76,175,80,.2); color: #A5D6A7; }
+.c-certitude--moyenne { background: rgba(255,213,79,.18); color: #FFE082; }
+.c-certitude--faible { background: rgba(245,234,224,.1); color: rgba(245,234,224,.7); }
+
+/* Popup « Faire correspondre » : un candidat se
+   choisit d'abord (anneau), puis deux gestes qui disent leur effet. Vert = même matière
+   (Correspondance), jaune = substitut (Substitution). */
+.c-candidat { cursor: pointer; border: 1px solid transparent; transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease; }
+.c-candidat:hover { background: rgba(245,234,224,.08); }
+.c-candidat.is-selected { border-color: rgba(245,234,224,.45); background: rgba(245,234,224,.08); }
+.c-gestes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.c-geste { text-align: left; padding: 12px 16px; border-radius: 6px; border: 1px solid rgba(245,234,224,.18); background: transparent;
+  color: #F5EAE0; cursor: pointer; font: inherit; transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out); }
+.c-geste:hover { background: rgba(245,234,224,.08); border-color: rgba(245,234,224,.4); }
+.c-geste:active { transform: scale(0.98); }
+.c-geste__titre { display: block; font: 600 .75rem/1.25rem var(--font-body); letter-spacing: 1px; text-transform: uppercase; }
+.c-geste__effet { display: block; margin-top: 4px; font-size: .75rem; line-height: 1.25rem; color: rgba(245,234,224,.7); }
+.c-geste--correspondance .c-geste__titre::before, .c-geste--equivalence .c-geste__titre::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; margin-right: 8px; vertical-align: 1px; }
+.c-geste--correspondance .c-geste__titre::before { background: #4CAF50; }
+.c-geste--equivalence .c-geste__titre::before { background: #FFD54F; }
+/* Menu « Correspondance ▾ / Substitution ▾ » de l'éditeur : mêmes
+   surface et ombre que le menu de versions (§5.10), entrées = gestes de la popup (effet dit). */
+.c-menu-lien { position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: 380px; max-width: calc(100vw - 32px);
+  background: #1F1329; border: 1px solid rgba(245,234,224,.15); border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,.4); padding: 8px;
+  display: grid; gap: 4px; animation: c-fiche-apparait var(--dur-ui) var(--ease-out) both; }
+.c-menu-lien .c-geste { width: 100%; border-color: transparent; }
+/* Fiche matière, zone « Alias » (maquette, vue Fiche matière) : la croix
+   de retrait n'apparaît qu'au survol ou au focus ; message de geste (ok / attention). */
+.c-alias { display: inline-flex; align-items: center; gap: 4px; }
+.c-alias__retirer { width: 0; overflow: hidden; opacity: 0; border: 0; padding: 0; background: none; color: rgba(245,234,224,.6); cursor: pointer;
+  font-size: .875rem; line-height: 1; transition: width var(--dur-ui) ease, opacity var(--dur-ui) ease, color var(--dur-ui) ease; }
+.c-alias:hover .c-alias__retirer, .c-alias:focus-within .c-alias__retirer { width: 12px; opacity: 1; }
+.c-alias__retirer:hover { color: #F5EAE0; }
+.c-ajout-alias { display: flex; gap: 8px; margin-top: 8px; max-width: 420px; }
+.c-ajout-alias .c-input { flex: 1; min-width: 0; }
+.c-alias-message { margin-top: 8px; max-width: 640px; padding: 12px; border-radius: 6px; color: rgba(245,234,224,.9); }
+.c-alias-message.is-ok { background: rgba(76,175,80,.10); border: 1px solid rgba(76,175,80,.30); }
+.c-alias-message.is-attention { background: rgba(255,213,79,.08); border: 1px solid rgba(255,213,79,.30); }
+.c-lien-formule { color: rgba(245,234,224,.85); text-decoration: underline; text-decoration-color: rgba(245,234,224,.3); text-underline-offset: 3px; transition: color var(--dur-ui) ease; }
+.c-lien-formule:hover { color: #F5EAE0; text-decoration-color: currentColor; }
+
+/* === Bandeau par palier — redimensionnement, lot 2 (DESIGN.md §4.6, §7, §4.8) ===
+   Sélecteurs `header.…` (0,1,1) : le CSS de Tailwind Play est injecté après ce fichier et
+   gagnerait à spécificité égale (px-8, flex, top-0). */
+header.c-entete { top: var(--decalage-fenetre); height: var(--hauteur-bandeau); }
+.c-entete-espace { padding-top: calc(var(--hauteur-bandeau) + var(--decalage-fenetre)); }
+.c-retour-court { display: none; }
+header .c-nav-tiroir-bouton { display: none; align-items: center; gap: 8px; }
+.c-nav-principale > span, header.c-entete .btn-action-standard { white-space: nowrap; }
+.c-nav-tiroir-bouton__chevron { transition: transform var(--dur-ui) var(--ease-out); }
+.c-nav-tiroir-bouton[aria-expanded="true"] .c-nav-tiroir-bouton__chevron { transform: rotate(180deg); }
+
+/* Bureau et en dessous : « ← Retour » seul ; le libellé complet reste en aria-label et en infobulle. */
+@media (max-width: 1439.98px) {
+  .c-retour-long { display: none; }
+  .c-retour-court { display: inline; }
+}
+/* Moitié et en dessous : chiffres romains seuls, sauf l'entrée active (nom complet en aria-label). */
+@media (max-width: 1199.98px) {
+  header .c-nav-principale { gap: 16px; }
+  .c-nav-principale > span:not(.active) .nav-mot { display: none; }
+}
+@media (max-width: 839.98px) {
+  header.c-entete { padding-left: 24px; padding-right: 24px; }
+}
+/* Minimal : flèche seule (cible 24 × 24), bouton + tiroir à la place de la nav. */
+@media (max-width: 599.98px) {
+  header.c-entete { padding-left: 16px; padding-right: 16px; gap: 16px; }
+  header.c-entete > div:first-child { gap: 12px; }
+  .c-retour-mot { display: none; }
+  .c-retour-court { display: inline-block; min-width: 24px; min-height: 24px; text-align: center; }
+  header .c-nav-principale { display: none; }
+  header .c-nav-tiroir-bouton { display: inline-flex; }
+}
+@media (min-width: 600px) {
+  header .c-tiroir-nav { display: none; }
+}
+/* Hauteur basse : bandeau à 48 px. */
+@media (max-height: 599.98px) {
+  header.c-entete { padding-top: 8px; }
+}
+
+/* Tiroir : même fond que la page (§6.1), jamais un aplat ; bleu sous .bg-ecole. */
+.c-tiroir-nav {
+  position: absolute; left: 0; right: 0; top: 100%;
+  display: flex; flex-direction: column; padding: 8px 16px 16px;
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -5%, rgba(163, 79, 54, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 88% 30%, rgba(97, 44, 38, 0.3) 0%, transparent 55%),
+    linear-gradient(155deg, #2A1826 0%, #1F1329 45%, #170D20 100%);
+  border-bottom: 1px solid rgba(245, 234, 224, 0.15);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.bg-ecole .c-tiroir-nav {
+  background:
+    radial-gradient(ellipse 900px 500px at 12% -5%, rgba(41, 87, 179, 0.75) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 88% 30%, rgba(41, 87, 179, 0.35) 0%, transparent 55%),
+    linear-gradient(155deg, #26325E 0%, #202D56 45%, #19234A 100%);
+}
+.c-tiroir-nav > span {
+  display: flex; align-items: center; min-height: 48px; cursor: pointer;
+  border-top: 1px solid rgba(245, 234, 224, 0.08);
+  font: 400 0.875rem/1.5rem var(--font-body); text-transform: uppercase; letter-spacing: 1px;
+  color: rgba(245, 234, 224, 0.6);
+  transition: color var(--dur-ui) ease;
+}
+.c-tiroir-nav > span:first-child { border-top: 0; }
+.c-tiroir-nav > span:hover, .c-tiroir-nav > span.active { color: #F5EAE0; }
+.c-tiroir-nav > span > span { border-bottom: 0.75px solid transparent; padding-bottom: 3px; }
+.c-tiroir-nav > span.active > span { border-bottom-color: #F5EAE0; }
+.c-tiroir-nav--entree { transition: opacity var(--dur-overlay) var(--ease-out), transform var(--dur-overlay) var(--ease-out); }
+.c-tiroir-nav--sortie { transition: opacity var(--dur-exit) ease-out, transform var(--dur-exit) ease-out; }
+.c-tiroir-nav--depart { opacity: 0; transform: translateY(-8px); }
+@media (prefers-reduced-motion: reduce) {
+  .c-tiroir-nav--depart { transform: none; }
+}
+
+/* === Listes et filtres par palier — redimensionnement, lot 3 (DESIGN.md §4.8) === */
+.c-filtres-bouton { display: none; }
+@media (max-width: 599.98px) {
+  .c-filtres .c-filtres-bouton { display: inline-block; align-self: flex-start; }
+  .c-filtres:not(.is-ouvert) .c-filtre-repliable { display: none !important; }
+  /* Pilules de filtre à plusieurs choix : passent à la ligne plutôt que de déborder ; arrondi
+     12 px (§5.1bis, chips) quand elles tiennent sur plusieurs lignes. */
+  .screen .c-ligne-filtre-encadre { flex-wrap: wrap; border-radius: 12px; }
+}

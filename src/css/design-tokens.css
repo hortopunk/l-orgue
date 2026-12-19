@@ -1,0 +1,81 @@
+/* design-tokens.css — L'Orgue V3
+ *
+ * Design tokens extraits de DESIGN.md (sections 1, 2, 3, 4, 7.1, 10.2).
+ * Implémenté en Phase 0.4, mis à jour Phase 1.1 (DESIGN.md v3.3).
+ */
+
+:root {
+  /* === PALETTE FONDAMENTALE (DESIGN.md 1.1, v3.3) === */
+  --color-bg-void: #140B1C;
+  --color-bg-primary: #1F1329;
+  --color-text-primary: #F5EAE0;
+  --color-border-default: #6B5B7B;
+
+  /* === Fond mauve profond des cartes ===
+     Dark mode intégral : plus aucune carte/formulaire ivoire — toutes les
+     surfaces (.c-card, .c-modal-card) utilisent ce même gradient, cohérent
+     avec .bg-ambiance/.bg-accueil (troncature de leur linear-gradient de base,
+     sans les foyers radiaux d'ambiance qui n'ont de sens qu'en plein écran). */
+  --gradient-card-mauve: linear-gradient(155deg, #2A1826 0%, #1F1329 45%, #170D20 100%);
+
+  /* === FAMILLES OLFACTIVES — bloc SUPPRIMÉ, PHASE 5 (5.8).
+     Les 17 couleurs existaient en 4 exemplaires (DESIGN.md §2 normatif · SCENTREE_COULEURS
+     app.js exécutable · tailwind.config index.html · ces tokens). Ce 4e exemplaire n'avait
+     AUCUN consommateur — 0 `var(--color-famille-*)` dans tout src/, re-vérifié avant
+     suppression. Source unique de couleur de matière = SCENTREE_COULEURS via
+     getCouleurFamille() (DESIGN.md §2 "Source_unique_couleur", décision R9). === */
+
+  /* === FONTS (DESIGN.md 3.2) === */
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-body: 'Libre Baskerville', Georgia, serif;
+
+  /* === SPACING — DESIGN.md §4 v7.1.0 : `--spacing-*` SUPPRIMÉ (0 consommateur). L'échelle
+     unique est portée par `theme.spacing` du tailwind.config (index.html). === */
+
+  /* === MARGES EXTÉRIEURES ÉCRAN (DESIGN.md 4, horizontal uniquement) === */
+  --marge-ecran: 152px; /* palier Atelier ; paliers inférieurs en fin de fichier (DESIGN.md §4.8) */
+  /* Hauteur du bandeau fixe (.c-entete, §4.6) : sert au décalage de défilement (scroll-padding-top)
+     pour qu'un élément atteint au clavier ne passe pas dessous (WCAG 2.4.11). */
+  --hauteur-bandeau: 64px;
+  /* Bande de la barre de fenêtre au-dessus du bandeau : 0 sur le web ; 32px posé par Electron
+     (preload.js) aux paliers Étroit et Minimal, où la barre ne se superpose plus. */
+  --decalage-fenetre: 0px;
+
+  /* === BORDER RADIUS — PHASE 5 BLOC 3 (5.11) : bloc vidé de ses tokens morts.
+     `--radius-badge-sharp` et `--radius-badge-pill` n'avaient AUCUN consommateur
+     dans tout src/ (0 `var(...)`, re-vérifié). `--radius-card`(8px) était de
+     surcroît écrasé par la redéclaration de style.css (14px), elle-même supprimée
+     faute de nœud DOM. `--radius-input` reste déclaré une seule fois, dans
+     style.css, aux côtés de sa règle consommatrice. Les 4 valeurs canoniques
+     (DESIGN.md 5.1bis) ne transitent par aucun token : elles sont écrites en dur
+     dans components.css et servies par les utilitaires Tailwind. === */
+
+  /* === MOUVEMENT (DESIGN.md 9) — audit mouvement, décision D1 « mi-chemin ».
+     Remplace `--transition-fast/base/slow` (250/250/350ms ease-out, aussi redéclarés dans
+     style.css) : source unique ici. Règles d'usage : propriétés toujours nommées (jamais
+     `all`) ; survol = --dur-ui ; appui = --dur-press ; une sortie est plus courte qu'une
+     entrée ; rien ne s'anime sur une action répétée (frappe, filtre, tri). === */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entrées, retours d'appui, soulèvements */
+  --dur-press: 120ms;    /* retour à l'appui (:active) */
+  --dur-ui: 180ms;       /* survols, petits changements d'état */
+  --dur-overlay: 220ms;  /* entrée des modales et toasts */
+  --dur-exit: 150ms;     /* sorties */
+  --dur-entree: 350ms;   /* cascade d'arrivée d'une liste */
+  /* Fiche formule, comparaison des versions : déplacement à l'écran. */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* déplacement : accélère puis ralentit */
+  --dur-glisse: 300ms;          /* glissement du bloc chiffré à l'ouverture (280 ms au retour) */
+  --dur-entree-colonne: 260ms;  /* arrivée d'une colonne de version */
+
+  /* Texte d'erreur (DESIGN.md §1.1, Tailwind error-clair) — pour les CSS hors Tailwind. */
+  --color-error-clair: #F08A8A;
+}
+
+/* === PALIERS DE LARGEUR (DESIGN.md §4.8) — redimensionnement de la fenêtre, vue scindée ===
+   Atelier ≥ 1440 · Bureau 1200–1439 · Moitié 840–1199 · Étroit 600–839 · Minimal 320–599.
+   Mêmes seuils que les `screens` du tailwind.config (index.html). Valeurs fixes par palier,
+   jamais en fourchette (§10). Seule la marge d'écran change ici. */
+@media (max-width: 1439.98px) { :root { --marge-ecran: 96px; } }  /* Bureau */
+@media (max-width: 1199.98px) { :root { --marge-ecran: 48px; } }  /* Moitié */
+@media (max-width: 839.98px)  { :root { --marge-ecran: 24px; } }  /* Étroit */
+@media (max-width: 599.98px)  { :root { --marge-ecran: 16px; } }  /* Minimal */
+@media (max-height: 599.98px) { :root { --hauteur-bandeau: 48px; } }  /* Hauteur basse (§4.6, §4.8) */
