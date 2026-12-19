@@ -325,6 +325,18 @@
     </header>
     <div :class="currentScreen !== 'accueil' ? 'c-entete-espace' : ''"></div>
 
+    <!-- Aucune base liée (application de bureau) : rappel permanent, sauf sur l'accueil et
+         dans Paramètres où la rubrique « Votre base » est déjà à l'écran. -->
+    <div
+      x-show="base.sansBase && currentScreen !== 'accueil' && currentScreen !== 'parametres'"
+      x-cloak
+      class="relative z-10 flex items-center justify-between gap-4 px-8 py-3"
+      style="border-bottom:1px solid rgba(255,213,79,0.4); background:rgba(255,213,79,0.15)"
+    >
+      <p class="t1" style="color:#FFD54F">Aucune base n'est liée : l'orgue est vide et rien n'est enregistré.</p>
+      <button type="button" @click="allerVersVotreBase()" class="btn-action-standard shrink-0">Lier ma base</button>
+    </div>
+
     <!-- Banner recovery : sauvegarde localStorage plus récente détectée -->
     <div
       x-show="recovery.showBanner"
@@ -459,6 +471,30 @@
         <button type="button" @click="telechargerCopieSecoursBibliotheque()" class="btn-action-standard">Télécharger la copie</button>
         <button type="button" @click="effacerCopieSecoursBibliotheque()" class="btn-action-standard">Effacer la copie</button>
       </div>
+    </div>
+
+    <!-- Première ouverture sans base liée : pourquoi l'orgue est vide, et les deux chemins.
+         Fermer la fenêtre laisse l'orgue vide (le bandeau et Paramètres restent là). -->
+    <div x-show="base.popupOuverte" x-transition.opacity.scale.96 @click.self="base.popupOuverte = false"
+         @keydown.escape.window="if (base.popupOuverte) base.popupOuverte = false" class="c-modal-overlay" x-cloak>
+      <template x-if="base.popupOuverte">
+        <div class="c-modal-card" style="max-width:34rem" role="dialog" aria-modal="true" aria-labelledby="titre-sans-base">
+          <button type="button" class="c-modal-close" @click="base.popupOuverte = false" aria-label="Fermer">&times;</button>
+          <h3 id="titre-sans-base" class="font-display">Votre orgue est encore vide</h3>
+          <p class="t1 text-ivoire/80 mb-4">
+            Aucune base n'est liée à L'Orgue sur cet ordinateur : c'est pour cela que vous ne voyez ni matière ni formule. Tant qu'aucune base n'est liée, rien n'est enregistré.
+          </p>
+          <p class="t1 text-ivoire/80 mb-6">
+            <strong>Première fois ?</strong> Commencez ici : L'Orgue crée votre base dans
+            <code class="text-ivoire/70" style="overflow-wrap:anywhere" x-text="base.dossierPrevu"></code>.
+            <br><strong>Vous avez déjà une base ?</strong> Liez-la ou importez-la depuis V. Paramètres.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button type="button" class="btn-action-majeure" :disabled="base.enCours" @click="gesteBase('commencer', false)"><span class="track-label">Commencer ici</span></button>
+            <button type="button" class="btn-action-standard" @click="allerVersVotreBase()">J'ai déjà une base</button>
+          </div>
+        </div>
+      </template>
     </div>
 
     <!-- « Ajouter à mon stock » quand des champs importants sont vides (DESIGN §5.10ter) :
@@ -4240,6 +4276,46 @@
         <section x-show="dataLoaded && currentScreen === 'parametres'" class="screen">
           <h2>Paramètres</h2>
 
+          <!-- Votre base (application de bureau) : où sont les données, et comment lier,
+               importer ou créer une base. Chaque geste relance L'Orgue sur la base choisie. -->
+          <div id="votre-base" x-show="base.disponible" class="mb-12 max-w-2xl" style="scroll-margin-top:96px">
+            <h3>Votre base</h3>
+            <p class="t1 text-ivoire/80 mb-2" x-show="!base.sansBase">
+              Dossier utilisé sur cet ordinateur : <code class="text-ivoire/70" style="overflow-wrap:anywhere" x-text="base.dossier"></code>
+            </p>
+            <p class="t1 mb-2" style="color:#FFD54F" x-show="base.sansBase">
+              Aucune base n'est liée : l'orgue est vide et rien n'est enregistré.
+            </p>
+            <p class="t1 text-ivoire/50 mb-6">
+              Votre base, ce sont deux fichiers : <code class="text-ivoire/70">data.json</code> (matières, formules, exercices) et <code class="text-ivoire/70">bibliotheque.json</code>. L'Orgue les enregistre au fil de vos gestes et en garde des copies datées dans le dossier <code class="text-ivoire/70">sauvegardes</code>, juste à côté.
+            </p>
+
+            <div class="mb-6">
+              <p class="t1 uppercase text-ivoire/60 mb-2">Lier un dossier existant</p>
+              <p class="t1 text-ivoire/50 mb-3">Vos fichiers sont déjà dans un dossier, par exemple synchronisé entre deux ordinateurs (NAS, OneDrive, Dropbox) : L'Orgue travaille directement dedans, rien n'est déplacé. Sur deux ordinateurs, n'ouvrez L'Orgue que sur un à la fois.</p>
+              <button type="button" class="btn-action-standard" :disabled="base.enCours" @click="gesteBase('lier')" x-text="base.sansBase ? 'Lier ma base' : 'Lier un autre dossier'"></button>
+            </div>
+
+            <div class="mb-6">
+              <p class="t1 uppercase text-ivoire/60 mb-2">Importer des fichiers</p>
+              <p class="t1 text-ivoire/50 mb-3">
+                Vous avez reçu vos fichiers (clé USB, e-mail) : L'Orgue les copie dans <code class="text-ivoire/70" style="overflow-wrap:anywhere" x-text="base.dossierPrevu"></code>.
+                Les originaux ne sont jamais supprimés : ils sont renommés « … (importé le …) » pour ne plus les confondre avec la base en service.
+              </p>
+              <button type="button" class="btn-action-standard" :disabled="base.enCours || base.prevuOccupe" @click="gesteBase('importer')">Importer mes fichiers</button>
+              <p class="t2 text-ivoire/50 mt-2" x-show="base.prevuOccupe">Le dossier prévu contient déjà une base : l'import est fermé, pour ne rien écraser.</p>
+            </div>
+
+            <div class="mb-6" x-show="base.sansBase">
+              <p class="t1 uppercase text-ivoire/60 mb-2">Commencer une base neuve</p>
+              <p class="t1 text-ivoire/50 mb-3">Dans <code class="text-ivoire/70" style="overflow-wrap:anywhere" x-text="base.dossierPrevu"></code>, vide ou avec quelques matières et formules d'exemple, fictives, pour faire connaissance.</p>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" class="btn-action-standard" :disabled="base.enCours" @click="gesteBase('commencer', false)">Base vide</button>
+                <button type="button" class="btn-action-standard" :disabled="base.enCours" @click="gesteBase('commencer', true)">Base d'exemple</button>
+              </div>
+            </div>
+          </div>
+
           <!-- B. Fusion alias : devenu l'écran Fusions. -->
 
           <!-- C. Gestion fichier data -->
@@ -4282,7 +4358,7 @@
             </div>
 
             <p class="t1 text-ivoire/50 mt-4">
-              L'enregistrement est automatique : chaque modification est écrite dans <code class="text-ivoire/70">data.json</code> par L'Orgue, avec une archive dans <code class="text-ivoire/70">archive/</code>. L'état est affiché en haut à droite.
+              L'enregistrement est automatique : chaque modification est écrite dans <code class="text-ivoire/70">data.json</code> par L'Orgue, avec une copie datée dans <code class="text-ivoire/70">sauvegardes</code>. L'état est affiché en haut à droite.
             </p>
             <p class="t1 text-ivoire/50 mt-2">
               Ces deux boutons téléchargent seulement un exemplaire de vos données sur l'ordinateur (par exemple avant une opération délicate) ; ils ne remplacent rien.

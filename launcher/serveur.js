@@ -164,7 +164,8 @@ function creerServeur(options) {
   // Les deux fichiers partagent EXACTEMENT le même
   // mécanisme (révision SHA-1, 409, écriture atomique, archivage) : une implémentation,
   // paramétrée par ce descripteur. `champs` = tableaux exigés au POST ; `vide` = réponse
-  // du GET quand le fichier n'existe pas (null = 503 : pas d'application sans data.json).
+  // du GET quand le fichier n'existe pas (null = 503 ; pour data.json, une base vide est servie
+  // seulement quand aucune base n'est liée : option donneesVides, en lecture seule).
   const FICHIERS = {
     data: {
       nom: 'data.json',
@@ -172,7 +173,7 @@ function creerServeur(options) {
       archives: enListe(options.archivesData),
       prefixe: 'data_',
       champs: ['matieres_premieres', 'accords', 'formules'],
-      vide: null,
+      vide: options.donneesVides || null,
       horodatageDerniereArchive: 0,
     },
     bibliotheque: {

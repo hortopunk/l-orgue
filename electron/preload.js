@@ -13,7 +13,18 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('orgueBureau', { bureau: true });
+contextBridge.exposeInMainWorld('orgueBureau', {
+  bureau: true,
+  // Rubrique « Votre base » de V. Paramètres : état, et les trois gestes (lier un dossier
+  // existant, importer des fichiers par copie, commencer une base neuve). Chaque geste
+  // ouvre ses propres fenêtres de choix et de confirmation, puis relance L'Orgue.
+  base: {
+    etat: () => ipcRenderer.invoke('base:etat'),
+    lier: () => ipcRenderer.invoke('base:lier'),
+    importer: () => ipcRenderer.invoke('base:importer'),
+    commencer: (avecExemples) => ipcRenderer.invoke('base:commencer', !!avecExemples),
+  },
+});
 
 const HAUTEUR = 32;
 const CSS = `

@@ -331,6 +331,10 @@ function orgueApp() {
     // =========================================================================
     dataLoaded: false,
     currentScreen: 'accueil',
+    // Base de données de l'application de bureau (V. Paramètres → Votre base).
+    // `sansBase` : L'Orgue s'est ouvert sans base liée, vide et sans rien écrire.
+    // `disponible` : faux dans un simple navigateur (pas d'application de bureau).
+    base: { disponible: false, sansBase: false, dossier: null, dossierPrevu: null, prevuOccupe: false, popupOuverte: false, enCours: false },
     // État de la connexion au launcher (GET/POST /api/data)
     serverChecking: true,
     serverError: null,
@@ -7466,6 +7470,7 @@ Erreurs: ${rapport.erreurs.length} | Avertissements: ${rapport.warnings.length}
     // === CYCLE DE VIE ===
     // =========================================================================
     init() {
+      this._etatBaseLu = this.lireEtatBase();
       // Restaure les toggles d'écran persistés (Formules/Accords, Personnels/Externes,
       // Studio/École) — évite qu'ils reviennent à leur valeur par défaut à chaque
       // changement d'écran ou relance de l'app. La nav
@@ -8504,6 +8509,47 @@ Erreurs: ${rapport.erreurs.length} | Avertissements: ${rapport.warnings.length}
     // app ouverte hors launcher (ex: http-server dev) — message explicite, pas
     // d'échec silencieux ; l'input file manuel (loadDataFile) reste disponible
     // comme filet de secours dans ce cas.
+    // État de la base, donné par l'application de bureau (preload.js). Sans base liée,
+    // une fenêtre explique pourquoi l'orgue est vide et mène à V. Paramètres.
+    async lireEtatBase() {
+      const api = window.orgueBureau && window.orgueBureau.base;
+      if (!api) return;
+      try {
+        const etat = await api.etat();
+        if (!etat) return;
+        Object.assign(this.base, {
+          disponible: true,
+          sansBase: !!etat.sansBase,
+          dossier: etat.dossier,
+          dossierPrevu: etat.dossierPrevu,
+          prevuOccupe: !!etat.prevuOccupe,
+          popupOuverte: !!etat.sansBase,
+        });
+      } catch (_) { /* fenêtre en cours de fermeture */ }
+    },
+
+    allerVersVotreBase() {
+      this.base.popupOuverte = false;
+      this.naviguerVers('parametres');
+      this.$nextTick(() => {
+        const rubrique = document.getElementById('votre-base');
+        if (rubrique) rubrique.scrollIntoView({ block: 'start' });
+      });
+    },
+
+    // Les trois gestes ouvrent leurs fenêtres de choix dans l'application de bureau,
+    // puis relancent L'Orgue sur la nouvelle base ; un geste annulé ne change rien.
+    async gesteBase(geste, ...args) {
+      const api = window.orgueBureau && window.orgueBureau.base;
+      if (!api || this.base.enCours) return;
+      this.base.enCours = true;
+      try {
+        await api[geste](...args);
+      } finally {
+        this.base.enCours = false;
+      }
+    },
+
     async chargerDepuisServeur() {
       // Garde-fou anti-concurrence : évite un double appel (ex: init() ré-exécuté)
       // qui provoquerait une course sur _suppressAutosaveOnce (bug observé en test
@@ -8550,6 +8596,7 @@ Erreurs: ${rapport.erreurs.length} | Avertissements: ${rapport.warnings.length}
       } finally {
         this._chargingInProgress = false;
         this.serverChecking = false;
+        await this._etatBaseLu;
         this.verifierRecovery();
       }
     },
@@ -8685,6 +8732,9 @@ Erreurs: ${rapport.erreurs.length} | Avertissements: ${rapport.warnings.length}
     // Écrit app.data dans localStorage et affiche le toast de confirmation
     sauvegarderLocalStorage() {
       if (!this.dataLoaded) return;
+      // Sans base liée, rien n'est gardé : une copie de cet orgue vide pourrait sinon
+      // être proposée en « restauration » par-dessus la vraie base, une fois liée.
+      if (this.base.sansBase) return;
       try {
         const payload = {
           data: this.data,
@@ -8750,6 +8800,11 @@ Erreurs: ${rapport.erreurs.length} | Avertissements: ${rapport.warnings.length}
     // Compare la sauvegarde localStorage (si présente) au fichier actuellement ouvert
     // (data.meta.modifie_le) et affiche le banner de recovery si elle est plus récente.
     verifierRecovery() {
+      // Sans base liée, aucune restauration n'est proposée : il n'y a rien à restaurer dedans.
+      if (this.base.sansBase) {
+        this.recovery.showBanner = false;
+        return;
+      }
       const raw = lireStockageLocal(AUTOSAVE_KEY);
       if (!raw) {
         this.recovery.showBanner = false;

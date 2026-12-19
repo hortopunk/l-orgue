@@ -1,7 +1,7 @@
 {
   "name": "l-orgue",
   "productName": "L'Orgue",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Logiciel de composition de parfums : matières premières, formules, pesées et exercices guidés. Application de bureau Windows, hors ligne.",
   "private": true,
   "license": "GPL-3.0-or-later",

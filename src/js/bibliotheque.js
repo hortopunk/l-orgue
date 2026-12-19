@@ -305,6 +305,7 @@ function bibliothequeMethods() {
     // Copie de secours dans le navigateur (clé propre, distincte de celle de data.json).
     // @returns {boolean} vrai si la copie est écrite
     _garderCopieSecoursBibliotheque() {
+      if (this.base && this.base.sansBase) return false;
       try {
         localStorage.setItem(AUTOSAVE_BIBLIO_KEY, JSON.stringify({ biblio: this._construirePayloadBibliotheque(), timestamp: dateISOMaintenant() }));
         this.sauvegardeBiblio.copieSecours = true;

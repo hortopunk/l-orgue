@@ -19,6 +19,7 @@ const os = require('os');
 const path = require('path');
 const { creerServeur, lireVersionDonneesDuFront, revisionDe } = require('../launcher/serveur');
 const gardeFous = require('./garde-fous');
+const base = require('./base');
 const { brancherMisesAJour } = require('./mises-a-jour');
 
 const RACINE = path.join(__dirname, '..');
@@ -33,6 +34,9 @@ app.setPath('userData', path.join(app.getPath('appData'), DEVELOPPEMENT ? 'l-org
 const PORT_PAR_DEFAUT = DEVELOPPEMENT ? 3849 : 3848;
 // Dossier de test proposé d'office en développement : donnees-test\ à côté du dépôt.
 const DOSSIER_TEST_PAR_DEFAUT = path.join(__dirname, '..', '..', 'donnees-test');
+// Dossier prévu pour une base neuve ou importée : Documents\L'Orgue\data (hors du dossier
+// du programme, que les mises à jour remplacent). En développement : donnees-test\.
+const DOSSIER_PREVU = DEVELOPPEMENT ? DOSSIER_TEST_PAR_DEFAUT : path.join(app.getPath('documents'), "L'Orgue", 'data');
 // Réglages de L'Orgue 1.x, repris à la première ouverture de la version 2.
 const REGLAGES_VERSION_1 = path.join(app.getPath('appData'), "L'Orgue", 'reglages.json');
 const NOM_PC = os.hostname();
@@ -149,20 +153,15 @@ function creerDonneesExemple(dossier) {
   }
 }
 
-// Obtient un dossier de données valide (contenant data.json), ou null si l'utilisateur
-// quitte. Ne crée un fichier que si l'utilisateur le demande, dans un dossier sans data.json.
+// Obtient un dossier de données valide (contenant data.json), SANS_BASE si aucune base
+// n'est liée, ou null si l'utilisateur quitte. Ne crée un fichier que si l'utilisateur le
+// demande, dans un dossier sans data.json.
+const SANS_BASE = Symbol('sans base');
 async function obtenirDossierDonnees() {
   let dossier = reglages.dossierDonnees;
-  if (!dossier) {
-    await boite({
-      type: 'info',
-      message: 'Bienvenue dans L\'Orgue',
-      detail: 'Choisissez le dossier de vos données (data.json), par exemple un dossier synchronisé entre vos ordinateurs. Pour une première utilisation, choisissez un dossier vide : L\'Orgue vous proposera de commencer avec des données d\'exemple.\n\nCe choix est propre à ce PC et peut être changé plus tard depuis le menu.',
-      buttons: ['Choisir le dossier'],
-    });
-    dossier = await demanderDossier();
-    if (!dossier) return null;
-  }
+  // Aucune base liée sur ce PC : L'Orgue s'ouvre quand même, vide et sans rien écrire ;
+  // l'interface explique comment lier ou créer une base (V. Paramètres → Votre base).
+  if (!dossier) return SANS_BASE;
 
   for (;;) {
     const etat = gardeFous.etatDossierDonnees(dossier);
@@ -306,9 +305,9 @@ function creerMenu(dossier, versionDonnees) {
   const ouvrirArchives = () => { fs.mkdirSync(dossierArchivesLocales(), { recursive: true }); shell.openPath(dossierArchivesLocales()); };
   const ouvrirSauvegardes = () => { const d = path.join(dossier, 'sauvegardes'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); };
   const modele = [
-    { label: 'Changer de dossier de données…', click: changerDossier },
-    { label: 'Ouvrir le dossier des données', click: () => shell.openPath(dossier) },
-    { label: 'Ouvrir les sauvegardes', click: ouvrirSauvegardes },
+    { label: dossier ? 'Changer de base…' : 'Lier ma base…', click: changerDossier },
+    { label: 'Ouvrir le dossier des données', enabled: !!dossier, click: () => shell.openPath(dossier) },
+    { label: 'Ouvrir les sauvegardes', enabled: !!dossier, click: ouvrirSauvegardes },
     { label: 'Ouvrir les archives de ce PC', click: ouvrirArchives },
     { type: 'separator' },
     {
@@ -334,7 +333,7 @@ function creerMenu(dossier, versionDonnees) {
       click: () => boite({
         type: 'info',
         message: `L'Orgue ${app.getVersion()}`,
-        detail: `Schéma de données : v${versionDonnees}\nDossier de données : ${dossier}\nArchives de ce PC : ${dossierArchivesLocales()}\nPC : ${NOM_PC}`,
+        detail: `Schéma de données : v${versionDonnees}\nDossier de données : ${dossier || 'aucune base liée'}\nArchives de ce PC : ${dossierArchivesLocales()}\nPC : ${NOM_PC}`,
         buttons: ['OK'],
       }),
     },
@@ -394,20 +393,90 @@ ipcMain.on('fenetre:menu', (e, pos) => {
 });
 
 async function changerDossier() {
-  const nouveau = await demanderDossier('Choisir le nouveau dossier de données');
-  if (!nouveau) return;
+  const nouveau = await demanderDossier('Choisir le dossier de votre base');
+  if (!nouveau) return false;
   const etat = gardeFous.etatDossierDonnees(nouveau);
   if (etat !== 'ok') {
-    await boite({ type: 'warning', message: 'Aucun data.json dans ce dossier', detail: `${nouveau}\n\nLe dossier de données n'a pas été changé.`, buttons: ['OK'] });
-    return;
+    await boite({ type: 'warning', message: 'Aucun data.json dans ce dossier', detail: `${nouveau}\n\nChoisissez le dossier où se trouvent déjà vos fichiers data.json et bibliotheque.json. Rien n'a été changé.`, buttons: ['OK'] });
+    return false;
   }
-  if (!(await dossierAdmisEnDev(nouveau))) return;
-  reglages.dossierDonnees = nouveau;
+  if (!(await dossierAdmisEnDev(nouveau))) return false;
+  utiliserBase(nouveau);
+  return true;
+}
+
+// Enregistre le dossier de la base pour ce PC et relance L'Orgue, pour que tous les
+// contrôles d'ouverture (autre PC, conflits, sauvegarde avant version) s'y appliquent.
+function utiliserBase(dossier) {
+  reglages.dossierDonnees = dossier;
   enregistrerReglages(reglages);
   // Redémarrage complet : la fermeture passe par les contrôles habituels (sauvegarde en attente).
   app.relaunch();
   app.quit();
 }
+
+// Rubrique « Votre base » de V. Paramètres (preload.js → window.orgueBureau.base).
+let etatBase = { sansBase: false, dossier: null };
+ipcMain.handle('base:etat', (e) => {
+  if (!depuisNotreFenetre(e)) return null;
+  return { ...etatBase, dossierPrevu: DOSSIER_PREVU, prevuOccupe: fs.existsSync(path.join(DOSSIER_PREVU, 'data.json')), developpement: DEVELOPPEMENT };
+});
+ipcMain.handle('base:lier', async (e) => (depuisNotreFenetre(e) ? changerDossier() : false));
+ipcMain.handle('base:commencer', async (e, avecExemples) => {
+  if (!depuisNotreFenetre(e)) return false;
+  // Le dossier prévu contient déjà une base (ancienne installation) : on la reprend.
+  if (fs.existsSync(path.join(DOSSIER_PREVU, 'data.json'))) {
+    const { response } = await boite({
+      type: 'question',
+      message: 'Une base existe déjà dans le dossier prévu',
+      detail: `${DOSSIER_PREVU}\n\nL'Orgue va l'utiliser telle quelle : rien n'est écrasé.`,
+      buttons: ['Utiliser cette base', 'Annuler'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 1) return false;
+  } else {
+    try {
+      if (avecExemples) {
+        fs.mkdirSync(DOSSIER_PREVU, { recursive: true });
+        creerDonneesExemple(DOSSIER_PREVU);
+      } else {
+        base.creerBaseVide(DOSSIER_PREVU, lireVersionDonneesDuFront(PUBLIC_DIR));
+      }
+      if (DEVELOPPEMENT && !fs.existsSync(path.join(DOSSIER_PREVU, gardeFous.MARQUEUR_TEST))) {
+        fs.writeFileSync(path.join(DOSSIER_PREVU, gardeFous.MARQUEUR_TEST), 'Données de test du mode développement.\n');
+      }
+    } catch (err) {
+      await boite({ type: 'error', message: 'Impossible de créer la base', detail: `${DOSSIER_PREVU}\n\n${err.message}`, buttons: ['OK'] });
+      return false;
+    }
+  }
+  utiliserBase(DOSSIER_PREVU);
+  return true;
+});
+ipcMain.handle('base:importer', async (e) => {
+  if (!depuisNotreFenetre(e)) return false;
+  const { canceled, filePaths } = await dialog.showOpenDialog(fenetre, {
+    title: 'Choisir vos fichiers (data.json, et bibliotheque.json si vous l\'avez)',
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'Base de L\'Orgue', extensions: ['json'] }],
+  });
+  if (canceled || !filePaths.length) return false;
+  const r = base.importerFichiers(filePaths, DOSSIER_PREVU);
+  if (!r.ok) {
+    await boite({ type: 'warning', message: 'Import impossible', detail: r.erreur, buttons: ['OK'] });
+    return false;
+  }
+  const renommes = r.originaux.map((o) => (o.apres ? `• ${path.basename(o.avant)} → ${path.basename(o.apres)}` : `• ${path.basename(o.avant)} (laissé tel quel)`)).join('\n');
+  await boite({
+    type: 'info',
+    message: 'Vos fichiers ont été copiés',
+    detail: `Votre base est maintenant dans :\n${DOSSIER_PREVU}\n\nLes originaux sont conservés, renommés pour ne plus les confondre avec la base en service :\n${renommes}\n\nL'Orgue va redémarrer.`,
+    buttons: ['OK'],
+  });
+  utiliserBase(DOSSIER_PREVU);
+  return true;
+});
 
 // Taille, position et état agrandi mémorisés sur ce PC.
 function fichierEtatFenetre() {
@@ -502,8 +571,11 @@ async function demarrer() {
   reglages = chargerReglages();
   const versionDonnees = lireVersionDonneesDuFront(PUBLIC_DIR);
 
-  const dossier = await obtenirDossierDonnees();
-  if (!dossier) return app.quit();
+  const choix = await obtenirDossierDonnees();
+  if (!choix) return app.quit();
+  if (choix === SANS_BASE) return demarrerSansBase(versionDonnees);
+  const dossier = choix;
+  etatBase = { sansBase: false, dossier };
   if (dossier !== reglages.dossierDonnees || !fs.existsSync(cheminReglages())) {
     reglages.dossierDonnees = dossier;
     enregistrerReglages(reglages);
@@ -592,6 +664,53 @@ async function demarrer() {
       journal: console,
     });
     // Après l'ouverture, pour ne pas retarder l'affichage.
+    setTimeout(() => misesAJour.verifier(), 5000);
+  }
+}
+
+// Ouverture sans base liée : interface vide, en lecture seule, rien n'est écrit (ni
+// données, ni signal de présence, ni sauvegarde). L'interface propose de lier, d'importer
+// ou de créer une base ; L'Orgue redémarre alors sur celle-ci.
+async function demarrerSansBase(versionDonnees) {
+  etatBase = { sansBase: true, dossier: null };
+  const vide = path.join(app.getPath('userData'), 'sans-base');
+  serveur = creerServeur({
+    publicDir: PUBLIC_DIR,
+    dataJsonPath: path.join(vide, 'data.json'),
+    bibliothequeJsonPath: path.join(vide, 'bibliotheque.json'),
+    archivesData: [],
+    archivesBibliotheque: [],
+    port: reglages.port,
+    versionDonnees,
+    donneesVides: base.donneesVides(versionDonnees),
+  });
+  serveur.definirLectureSeule('Aucune base n\'est liée : rien n\'est enregistré. Allez dans V. Paramètres, rubrique « Votre base ».');
+  let adresse;
+  try {
+    adresse = await serveur.demarrer();
+  } catch (err) {
+    await boite({
+      type: 'error',
+      message: 'L\'Orgue ne peut pas démarrer',
+      detail: err.code === 'EADDRINUSE'
+        ? `Le port ${reglages.port} est déjà utilisé, sans doute par une autre copie de L'Orgue restée ouverte. Fermez-la, puis relancez L'Orgue.`
+        : `Erreur du serveur local : ${err.message}`,
+      buttons: ['Quitter'],
+    });
+    return app.quit();
+  }
+  creerMenu(null, versionDonnees);
+  creerFenetre(`http://127.0.0.1:${adresse.port}/`, null);
+  if (app.isPackaged) {
+    misesAJour = brancherMisesAJour({
+      boite,
+      fenetre: () => fenetre,
+      archiverDonnees: () => ({ data: true, bibliotheque: true }),
+      fichiersPresents: () => ({ data: false, bibliotheque: false }),
+      signalerInstallation: (oui) => { installationEnCours = oui; },
+      quitter: () => app.quit(),
+      journal: console,
+    });
     setTimeout(() => misesAJour.verifier(), 5000);
   }
 }

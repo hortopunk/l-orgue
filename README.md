@@ -22,7 +22,7 @@ L'Orgue est un logiciel Windows de composition de parfums. Il fonctionne sans co
 
 1. Télécharger `l-orgue-setup-<version>.exe` sur la [page de la dernière version](https://github.com/hortopunk/l-orgue/releases/latest).
 2. Lancer l'installeur et choisir le dossier d'installation. L'installation se fait pour le compte Windows courant, sans droits d'administrateur.
-3. Au premier lancement, indiquer le dossier des données : un dossier neuf, ou celui qui contient déjà `data.json` et `bibliotheque.json`.
+3. Au premier lancement, le logiciel s'ouvre sans base. **Commencer ici** crée une base neuve dans `Documents\L'Orgue\data`. Une base existante se lie ou s'importe dans **V. Paramètres → Votre base** : l'import copie les fichiers et conserve les originaux.
 
 L'installeur n'est pas signé. Windows peut afficher « Windows a protégé votre ordinateur » : cliquer sur *Informations complémentaires*, puis sur *Exécuter quand même*.
 
@@ -44,6 +44,7 @@ L'installeur n'est pas signé. Windows peut afficher « Windows a protégé votr
 
 | Message ou symptôme | Cause et solution |
 |---|---|
+| « Votre orgue est encore vide », bandeau jaune | Aucune base n'est liée : rien n'est enregistré. Cliquer sur **Commencer ici**, ou lier la base dans **V. Paramètres → Votre base**. |
 | « Dossier de données introuvable » | Le disque ou la synchronisation est indisponible. Le rétablir puis cliquer sur **Réessayer**, ou choisir un autre dossier. |
 | « Lecture seule » en haut de la fenêtre | Le logiciel est ouvert sur un autre ordinateur, ou les données ont été écrites par une version plus récente. Le fermer sur l'autre ordinateur, ou mettre à jour celui-ci. |
 | Autre ordinateur signalé après un plantage | Le signal s'efface seul au bout de 5 minutes. **Ouvrir quand même** permet de passer outre. |
