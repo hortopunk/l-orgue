@@ -84,7 +84,7 @@
         "provider": "github",
         "owner": "hortopunk",
         "repo": "l-orgue",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   }
