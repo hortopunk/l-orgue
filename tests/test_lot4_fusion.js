@@ -282,7 +282,7 @@ const instantaneDonnees = (app) => JSON.stringify({ data: app.data, biblio: app.
   // -------------------------------------------------------------------------
   const modeleVierge = () => {
     const texte = fs.readFileSync(path.join(RACINE, 'docs', 'FORMATS_VIERGES.md'), 'utf8');
-    const bloc = texte.match(/```json\n([\s\S]*?)\n```/)[1];
+    const bloc = texte.match(/```json\r?\n([\s\S]*?)\r?\n```/)[1];
     const m = JSON.parse(bloc.replace(/"([a-z]+) \| [^"]*"/g, '"$1"'));
     return { ...m, nom: 'Nouvelle matière collée', type_matiere: 'commerciale', status: 'active' };
   };
